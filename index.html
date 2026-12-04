@@ -204,6 +204,33 @@ footer a{color:var(--blue)}
 .guide-grid h3{font-size:15px;margin:0 0 6px}
 .guide-grid p{margin:0;font-size:14px}
 @media(max-width:600px){.pathway,.guide-grid{grid-template-columns:1fr}}
+
+.obsbox{padding:16px;margin:16px 0;border-top:4px solid var(--blue)}
+.obsbox h2{margin:0 0 8px}
+.clockrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
+.clock{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}
+.clock small{display:block;font-size:12px;color:var(--graphite);font-weight:500}
+.timekeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.timekeys button{background:white;border:1px solid var(--rule);border-left:5px solid var(--tc);border-radius:8px;padding:12px;text-align:left;cursor:pointer;font-weight:650}
+.timekeys button[aria-pressed=true]{background:var(--tc);color:white}
+.timekeys small{display:block;font-size:12px;font-weight:400}
+.timebar{height:20px;display:flex;overflow:hidden;border-radius:6px;background:var(--grid);margin:14px 0 8px}
+.timelegend>div{display:flex;align-items:center;gap:8px;font-size:14px;margin:5px 0}
+.timelegend i{width:12px;height:12px;border-radius:3px;flex:none}
+.timelegend strong{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.obstable{width:100%;border-collapse:collapse;font-size:14px}
+.obstable td,.obstable th{padding:8px 4px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.obstable button{background:white;border:1px solid var(--rule);border-radius:6px;cursor:pointer}
+.samplegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.samplegrid label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.samplegrid input,.samplegrid select{width:100%;min-width:0;padding:8px;border:1px solid var(--rule);border-radius:6px;background:white}
+.studentitem{padding:12px 0;border-bottom:1px solid var(--rule)}
+.studentitem:last-child{border:0}
+.studentitem h3{margin:0 0 4px;font-size:16px}
+.studentitem p{margin:0 0 6px;font-size:14px;color:var(--graphite)}
+.studentitem select,.studentitem textarea{width:100%;padding:8px;border:1px solid var(--rule);border-radius:6px;background:white}
+.studentitem textarea{margin-top:6px}
+@media(max-width:440px){.obsbox{padding:10px}.timekeys button{padding:8px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -281,6 +308,35 @@ footer a{color:var(--blue)}
   <h1>Pendant la séance</h1>
   <p class="lead">Notez des faits que l'on peut vérifier : « 9h12, 4 groupes sur 6 reformulent la consigne », plutôt que « consigne floue ».</p>
 
+  <div class="sheet obsbox" id="timebox">
+    <h2>Chronométrage de la séance</h2>
+    <p class="hint">Un clic démarre une phase ; un autre la remplace. Classer l'activité dominante du groupe-classe, sans double comptage. Le chronométrage peut être interrompu et repris.</p>
+    <div class="clockrow"><div class="clock" id="timeTotal"></div><div class="clock" id="timeCurrent"></div><button type="button" class="btn ghost" id="timeStop">Pause / arrêt</button></div>
+    <div class="timekeys" id="timeKeys"></div>
+    <div class="timebar" id="timeBar" role="img" aria-label="Répartition des durées"></div>
+    <div class="timelegend" id="timeLegend"></div>
+    <details><summary>Historique et corrections</summary><div id="timeHistory"></div><button type="button" class="mini danger" id="timeClear">Effacer le chronométrage</button></details>
+    <p class="hint">Hors pauses et périodes non relevées. Le passage à une autre étape arrête le chrono. Les pourcentages ne sont ni des notes ni des normes : une explication magistrale peut être nécessaire et une manipulation ne garantit pas un apprentissage.</p>
+  </div>
+  <div class="sheet obsbox" id="studentIndicators">
+    <h2>Le travail réel des élèves</h2>
+    <p class="hint">Observer les élèves et les preuves de leurs apprentissages : ce qu'ils font, disent, écrivent, expliquent ou corrigent. Renseigner seulement les indicateurs observables ; ne pas identifier les élèves.</p>
+    <div id="studentGrid"></div>
+    <h2>Relevés ponctuels quantifiés</h2>
+    <p class="hint">À plusieurs moments de la séance, relever un effectif sur un groupe clairement défini. Exemple : 18 élèves engagés sur 24 observés. Ne pas extrapoler à toute la classe si seul un groupe est observé.</p>
+    <form id="sampleForm">
+      <div class="samplegrid">
+        <label>Indicateur<select id="sampleKind"><option value="engagement">Élèves engagés dans la tâche</option><option value="comprehension">Élèves qui reformulent / expliquent</option><option value="autonomie">Élèves avançant sans aide directe</option><option value="attente">Élèves en attente ou bloqués</option><option value="trace">Élèves produisant une trace pertinente</option><option value="raisonnement">Élèves justifiant un choix ou une hypothèse</option><option value="participation">Élèves contribuant à un échange</option></select></label>
+        <label>Périmètre observé<select id="sampleScope"><option>Classe entière</option><option>Un groupe</option><option>Plusieurs groupes</option><option>Échantillon d'élèves</option></select></label>
+        <label>Nombre constaté<input type="number" id="sampleN" min="0" step="1" required></label>
+        <label>Nombre observé<input type="number" id="sampleD" min="1" step="1" required></label>
+      </div>
+      <label class="field"><span>Contexte / preuve (sans noms)</span><input id="sampleNote" placeholder="Ex. test individuel, après 10 min de recherche"></label>
+      <div class="row"><button class="btn" type="submit">Ajouter le relevé horodaté</button></div>
+    </form>
+    <div id="sampleHistory"></div>
+    <p class="hint">Les relevés sont des instantanés, pas des mesures exhaustives. Comparer uniquement des situations et des périmètres comparables.</p>
+  </div>
   <div class="sheet log">
     <form id="logForm">
       <input id="logInput" placeholder="Un fait observé, sans nom d'élève" aria-label="Fait observé" autocomplete="off">
@@ -332,6 +388,9 @@ footer a{color:var(--blue)}
   </div>
   <div class="sheet guidance">
     <h2>Croiser les observables avec le professeur</h2>
+    <div id="timeCross"></div>
+    <div id="studentCross"></div>
+    <label class="field"><span>Analyse partagée des temps et du travail des élèves</span><textarea data-k="ent.tempsAnalyse" rows="3" placeholder="Quels élèves apprennent, comment le sait-on ? Quel lien avec les temps de parole, de recherche, d'aide et de synthèse ?"></textarea></label>
     <div id="docCross"></div>
     <p class="hint">Les documents et notes de travail servent à questionner ; ils ne sont pas reproduits automatiquement dans le compte rendu.</p>
     <label class="field"><span>Ce que les différentes sources permettent de constater</span><textarea data-k="ent.convergence" rows="2" placeholder="Fait de classe + trace documentaire + éclairage du professeur"></textarea></label>
@@ -373,6 +432,9 @@ footer a{color:var(--blue)}
 
   <div class="sheet guidance">
     <h3>Synthèse partagée</h3>
+    <label class="field"><span>Chronométrage dans le compte rendu</span><select data-k="bilan.tempsInclure"><option value="">Ne pas inclure (notes de travail)</option><option value="oui">Inclure les durées et la répartition</option></select></label>
+    <label class="field"><span>Indicateurs élèves dans le compte rendu</span><select data-k="bilan.elevesInclure"><option value="">Ne pas inclure (notes de travail)</option><option value="oui">Inclure les observations et relevés anonymisés</option></select></label>
+    <label class="field"><span>Constat partagé sur les apprentissages et les temps</span><textarea data-k="bilan.elevesConstat" rows="3" placeholder="Ce qui est étayé, ce qui reste à vérifier et ce que nous proposons d'essayer"></textarea></label>
     <label class="field"><span>Observables et éléments de contexte retenus ensemble</span><textarea data-k="bilan.contexte" rows="3" placeholder="Uniquement les constats utiles convenus avec le professeur, sans données élèves identifiantes"></textarea></label>
     <label class="field"><span>Besoins professionnels prioritaires</span><textarea data-k="bilan.besoins" rows="2" placeholder="Ce que le professeur souhaite développer et l'aide convenue"></textarea></label>
   </div>
@@ -519,15 +581,73 @@ function set(k,v){const p=k.split(".");let o=S;p.slice(0,-1).forEach(x=>o=o[x]??
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 
 /* navigation */
-function go(id){$$("section.step").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
+function go(id){if(id!=="pendant")stopTiming();$$("section.step").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
   $$(".steps button").forEach(b=>b.toggleAttribute("aria-current",false));
   const b=$(`.steps button[data-go="${id}"]`);if(b)b.setAttribute("aria-current","step");
-  if(id==="entretien"){renderFacts();renderCross();renderDocCross()} if(id==="bilan")renderCR();
+  if(id==="entretien"){renderFacts();renderCross();renderDocCross();renderTimeCross();renderStudentCross()} if(id==="bilan")renderCR();
   history.replaceState(null,"","#"+id);window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 
 /* champs simples */
 function bindFields(){$$("[data-k]").forEach(el=>{el.value=get(el.dataset.k);el.oninput=()=>{set(el.dataset.k,el.value);if(el.closest("#s-bilan"))renderCR()}})}
+
+/* Chronométrage et indicateurs du travail des élèves */
+const TIME_TYPES=[
+ {id:"prof",label:"Professeur · parole",desc:"Consignes, explications, synthèse",color:"#245783"},
+ {id:"eleves",label:"Élèves · activité",desc:"Recherche, manipulation, écriture, programmation",color:"#17694F"},
+ {id:"parole",label:"Élèves · parole",desc:"Restitution, argumentation, réponse développée",color:"#527D3C"},
+ {id:"interaction",label:"Interactions prof / élèves",desc:"Dialogue, échanges, questionnement collectif",color:"#76559B"},
+ {id:"transition",label:"Transitions / organisation",desc:"Installation, distribution, déplacement, attente",color:"#98601F"}
+];
+function timeState(){return S.timing??={segments:[],active:null}}
+function timeDurations(now=Date.now()){const st=timeState(),totals=Object.fromEntries(TIME_TYPES.map(t=>[t.id,0]));for(const seg of st.segments){if(Object.hasOwn(totals,seg.id)&&Number.isFinite(seg.ms)&&seg.ms>=0)totals[seg.id]+=seg.ms}if(st.active&&Object.hasOwn(totals,st.active.id))totals[st.active.id]+=Math.max(0,now-st.active.start);return {totals,total:Object.values(totals).reduce((a,b)=>a+b,0)}}
+function fmtTime(ms){const n=Math.max(0,Math.floor(ms/1000));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function timePct(ms,total){return total?(100*ms/total).toFixed(1).replace(".",",")+" %":"—"}
+function persistTiming(){save();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function stopTiming(now=Date.now()){const st=timeState();if(!st.active)return;const a=st.active;st.segments.push({id:a.id,start:a.start,ms:Math.max(0,now-a.start)});st.active=null;persistTiming();renderTiming();renderTimeHistory()}
+function startTiming(id,now=Date.now()){if(!TIME_TYPES.some(t=>t.id===id))return;const st=timeState();if(st.active?.id===id)return;stopTiming(now);st.active={id,start:now,checkpoint:now};persistTiming();renderTiming()}
+function renderTimeKeys(){$("#timeKeys").innerHTML=TIME_TYPES.map(t=>`<button type="button" data-time="${t.id}" aria-pressed="false" style="--tc:${t.color}">${esc(t.label)}<small>${esc(t.desc)}</small></button>`).join("")}
+function renderTiming(){const st=timeState(),now=Date.now(),{totals,total}=timeDurations(now),active=TIME_TYPES.find(t=>t.id===st.active?.id);
+ $("#timeTotal").innerHTML=fmtTime(total)+"<small>Temps classé (min:s)</small>";
+ $("#timeCurrent").innerHTML=(active?fmtTime(now-st.active.start):"00:00")+"<small>"+(active?esc(active.label):"En pause / arrêté")+"</small>";
+ $("#timeStop").disabled=!active;
+ $("#timeKeys button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.time===active?.id));
+ $("#timeBar").innerHTML=TIME_TYPES.filter(t=>totals[t.id]>0).map(t=>`<span style="width:${100*totals[t.id]/total}%;background:${t.color}" title="${esc(t.label)} : ${timePct(totals[t.id],total)}"></span>`).join("");
+ $("#timeBar").setAttribute("aria-label",TIME_TYPES.map(t=>t.label+" "+fmtTime(totals[t.id])).join(", "));
+ $("#timeLegend").innerHTML=TIME_TYPES.map(t=>`<div><i style="background:${t.color}"></i><span>${esc(t.label)}</span><strong>${fmtTime(totals[t.id])} · ${timePct(totals[t.id],total)}</strong></div>`).join("");
+}
+function hhmm(ms){return new Date(ms).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+function renderTimeHistory(){const st=timeState();$("#timeHistory").innerHTML=st.segments.length?`<table class="obstable"><thead><tr><th>Début</th><th>Phase</th><th>Durée</th><th></th></tr></thead><tbody>${st.segments.map((seg,i)=>`<tr><td>${esc(hhmm(seg.start))}</td><td>${esc(TIME_TYPES.find(t=>t.id===seg.id)?.label||"Phase")}</td><td>${fmtTime(seg.ms)}</td><td><button type="button" data-remove-time="${i}" aria-label="Supprimer la phase">✕</button></td></tr>`).join("")}</tbody></table>`:"<p class='hint'>Aucune phase terminée.</p>"}
+function timingSummary(){const {totals,total}=timeDurations();if(!total)return "";const students=totals.eleves+totals.parole;return `<p><strong>Temps classé : ${fmtTime(total)} (min:s)</strong> · phases dominées par les élèves : ${fmtTime(students)} (${timePct(students,total)})</p><ul>${TIME_TYPES.map(t=>`<li>${esc(t.label)} : ${fmtTime(totals[t.id])} (${timePct(totals[t.id],total)})</li>`).join("")}</ul><p>Hors pauses et périodes non relevées. Interactions comptées à part ; aucun ratio idéal imposé.</p>`}
+function renderTimeCross(){$("#timeCross").innerHTML="<h3>Temps de la séance</h3>"+(timingSummary()||"<p class='hint'>Pas de temps relevé.</p>")}
+$("#timeKeys").onclick=e=>{const b=e.target.closest("[data-time]");if(b)startTiming(b.dataset.time)};
+$("#timeStop").onclick=()=>stopTiming();
+$("#timeHistory").onclick=e=>{const b=e.target.closest("[data-remove-time]");if(b){timeState().segments.splice(+b.dataset.removeTime,1);persistTiming();renderTiming();renderTimeHistory()}};
+$("#timeClear").onclick=()=>{if(confirm("Effacer uniquement les temps relevés ?")){S.timing={segments:[],active:null};persistTiming();renderTiming();renderTimeHistory()}};
+function recoverTiming(){const st=timeState();if(st.active){const a=st.active;st.segments.push({id:a.id,start:a.start,ms:Math.max(0,(a.checkpoint||a.start)-a.start)});st.active=null;persistTiming()}}
+setInterval(()=>{const st=timeState();if(st.active){renderTiming();if(Date.now()-(st.active.checkpoint||0)>=5000){st.active.checkpoint=Date.now();persistTiming()}}},500);
+window.addEventListener("pagehide",()=>stopTiming());
+const STUDENTS=[
+ ["engagement","Engagement et mise au travail","Les élèves entrent dans la tâche, maintiennent leur attention et produisent quelque chose ; repérer aussi les élèves en retrait."],
+ ["comprehension","Compréhension de la consigne et du but","Ils reformulent ce qu'il faut faire et ce qu'ils doivent apprendre ; distinguent tâche et objectif."],
+ ["autonomie","Autonomie et initiative","Ils choisissent une stratégie, mobilisent les ressources et sollicitent une aide pertinente plutôt que d'attendre une réponse."],
+ ["raisonnement","Raisonnement et démarche technologique","Ils émettent une hypothèse, justifient un choix, anticipent, testent, interprètent et corrigent ; ne se limitent pas à exécuter."],
+ ["cooperation","Coopération et participation","Les rôles sont répartis ; chacun contribue, explique ou écoute. Observer qui manipule et qui reste spectateur."],
+ ["erreurs","Traitement des erreurs et persévérance","Ils identifient un obstacle, exploitent un retour, modifient une réponse ou un prototype et vérifient le résultat."],
+ ["traces","Productions et traces d'apprentissage","Les écrits, schémas, modèles, programmes et explications montrent une compréhension ; distinguer production de groupe et acquisition individuelle."],
+ ["transfert","Maîtrise et transfert des connaissances","Ils réutilisent une notion dans un autre contexte, emploient un vocabulaire exact et peuvent expliquer individuellement leur démarche."],
+ ["equite","Accès de tous aux apprentissages","Les élèves en difficulté ont accès à la tâche et progressent ; les aides ne font pas le travail à leur place."]
+];
+const STUDENT_LEVELS={"":"Non renseigné",visible:"Observable étayé",partiel:"Partiel / contrasté",question:"Point à explorer",nv:"Non observé / non pertinent"};
+function renderStudentGrid(){$("#studentGrid").innerHTML=STUDENTS.map(([id,t,d])=>`<div class="studentitem"><h3>${esc(t)}</h3><p>${esc(d)}</p><select aria-label="${esc(t)} : constat" data-k="students.${id}Level">${Object.entries(STUDENT_LEVELS).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</select><textarea aria-label="${esc(t)} : fait observé" data-k="students.${id}Note" rows="2" placeholder="Fait, exemple, contre-exemple ou question ; aucun nom"></textarea></div>`).join("")}
+const SAMPLE_LABELS={engagement:"Engagement",comprehension:"Reformulation / explication",autonomie:"Autonomie",attente:"Attente / blocage",trace:"Trace pertinente",raisonnement:"Justification / hypothèse",participation:"Participation"};
+function samples(){return S.samples??=[]}
+function sampleTable(edit=false){return samples().length?`<table class="obstable"><thead><tr><th>Heure / indicateur</th><th>Effectif</th><th>Contexte</th>${edit?"<th></th>":""}</tr></thead><tbody>${samples().map((a,i)=>`<tr><td>${esc(hhmm(a.at))}<br>${esc(SAMPLE_LABELS[a.kind]||a.kind)}</td><td>${esc(a.n)}/${esc(a.d)}<br>${timePct(a.n,a.d)}</td><td>${esc(a.scope)}${a.note?" : "+esc(a.note):""}</td>${edit?`<td><button type="button" data-remove-sample="${i}" aria-label="Supprimer le relevé">✕</button></td>`:""}</tr>`).join("")}</tbody></table>`:""}
+function renderSampleHistory(){$("#sampleHistory").innerHTML=sampleTable(true)||"<p class='hint'>Aucun relevé quantifié.</p>"}
+$("#sampleForm").onsubmit=e=>{e.preventDefault();const n=Number($("#sampleN").value),d=Number($("#sampleD").value);if(!Number.isInteger(n)||!Number.isInteger(d)||n<0||d<1||n>d){toast("Le nombre constaté doit être compris entre 0 et le nombre observé.");return}samples().push({at:Date.now(),kind:$("#sampleKind").value,scope:$("#sampleScope").value,n,d,note:$("#sampleNote").value.trim()});$("#sampleN").value="";$("#sampleD").value="";$("#sampleNote").value="";save();renderSampleHistory()};
+$("#sampleHistory").onclick=e=>{const b=e.target.closest("[data-remove-sample]");if(b){samples().splice(+b.dataset.removeSample,1);save();renderSampleHistory()}};
+function studentSummary(){const entries=STUDENTS.filter(([id])=>{const l=get("students."+id+"Level");return (l&&l!=="nv")||get("students."+id+"Note")});return (entries.length?`<ul>${entries.map(([id,t])=>`<li><strong>${esc(t)}</strong>${get("students."+id+"Level")?" — "+esc(STUDENT_LEVELS[get("students."+id+"Level")]||""):""}${get("students."+id+"Note")?" : "+esc(get("students."+id+"Note")):""}</li>`).join("")}</ul>`:"")+sampleTable(false)}
+function renderStudentCross(){$("#studentCross").innerHTML="<h3>Travail et apprentissages des élèves</h3>"+(studentSummary()||"<p class='hint'>Aucun indicateur renseigné.</p>")+"<p class='hint'>Quelles preuves avons-nous ? Quels élèves ne sont pas représentés ? Quelle trace complémentaire recueillir ?</p>"}
 
 /* grille */
 function renderGrid(){
@@ -611,6 +731,9 @@ function renderCR(){const p=S.prep,b=S.bilan,d=p.date?new Date(p.date+"T12:00").
   ${p.programme? `<h3>Inscription dans le programme</h3>${para(p.programme)}`:""}
   ${p.amont||p.aval?`<h3>Place dans la séquence</h3>${p.amont?`<p><strong>En amont :</strong> ${esc(p.amont)}</p>`:""}${p.aval?`<p><strong>En aval :</strong> ${esc(p.aval)}</p>`:""}`:""}
   ${b.contexte?`<h3>Observables et contexte retenus ensemble</h3>${para(b.contexte)}`:""}
+  ${b.tempsInclure==="oui"&&timingSummary()?`<h3>Chronométrage de la séance</h3>${timingSummary()}`:""}
+  ${b.elevesInclure==="oui"&&studentSummary()?`<h3>Indicateurs du travail des élèves</h3>${studentSummary()}`:""}
+  ${b.elevesConstat?`<h3>Analyse partagée des apprentissages et des temps</h3>${para(b.elevesConstat)}`:""}
   ${autoCR()}
   ${b.besoins?`<h3>Besoins professionnels prioritaires</h3>${para(b.besoins)}`:""}
   <h3>Points d'appui</h3>${para(b.appui)}
@@ -640,9 +763,9 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
   if(act==="new"&&confirmNew()){S=blank();save();init();go("avant");toast("Nouvelle visite")}
 });
 let armed=0;function confirmNew(){if(Date.now()-armed<3000)return true;armed=Date.now();toast("Touchez encore pour tout effacer");setTimeout(()=>menu.classList.add("open"),10);return false}
-$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(x.v!==3)throw 0;S=x;save();init();toast("Visite reprise")}).catch(()=>toast("Ce fichier n'est pas une visite de cette version"));e.target.value=""};
+$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(x.v!==3)throw 0;stopTiming();S=Object.assign(blank(),x);save();init();toast("Visite reprise")}).catch(()=>toast("Ce fichier n'est pas une visite de cette version"));e.target.value=""};
 
-function init(){renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
+function init(){recoverTiming();renderTimeKeys();renderTiming();renderTimeHistory();renderStudentGrid();renderSampleHistory();renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
 init();
 {const h=location.hash.replace(/^#\/?/,"");go(["avant","pendant","auto","entretien","bilan"].includes(h)?h:"avant")}
 </script>
