@@ -305,6 +305,36 @@ footer a{color:var(--blue)}
  #classState{grid-column:1/-1;margin:0}
  .timer-dock .clockrow{margin-bottom:4px}
 }
+
+/* Bloc-notes fixe, colonne gauche sur grand écran. */
+.notebook-dock{position:fixed;z-index:9;background:var(--sheet);border-top:4px solid var(--blue);box-shadow:0 6px 24px rgba(28,43,47,.12);padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;min-height:0}
+.notebook-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.notebook-head h2{margin:0;font-size:18px}
+.notebook-dock .hint{font-size:12px;margin:0}
+.notebook-tools{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+.notebook-tools button{padding:7px 4px;min-height:34px}
+#notebookSaved{font-size:11px;color:var(--graphite)}
+#notebookText{width:100%;flex:1;min-height:90px;resize:none;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font:15px/1.5 var(--font);overflow:auto}
+.notebook-close{display:none;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);min-width:36px;min-height:36px;cursor:pointer}
+.observe-nav .notebook-open{display:none}
+.notebook-review-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+#notebookReview[hidden]{display:none}
+@media(min-width:1050px){
+ body.observing main.wrap{max-width:1680px;padding-left:clamp(236px,22vw,324px);padding-right:clamp(290px,27vw,352px)}
+ .notebook-dock{top:76px;bottom:16px;left:max(12px,calc((100vw - 1680px)/2 + 12px));width:calc(clamp(236px,22vw,324px) - 24px)}
+ .timer-dock{right:max(12px,calc((100vw - 1680px)/2 + 12px));width:calc(clamp(290px,27vw,352px) - 24px)}
+}
+@media(max-width:1049px){
+ .observe-nav .notebook-open{display:block;grid-column:1/-1;min-height:34px;padding:4px}
+ .notebook-dock{display:none;left:8px;right:8px;top:68px;bottom:calc(var(--dock-height,370px) + 18px + env(safe-area-inset-bottom,0px));max-width:760px;margin:auto;z-index:9;overflow:auto}
+ .notebook-dock.open{display:flex}
+ .notebook-close{display:block}
+ .notebook-dock .notebook-foot{display:none}
+}
+@media(max-width:1049px) and (max-height:680px){
+ .notebook-dock{bottom:8px;z-index:11}
+}
+@media print{.notebook-dock{display:none!important}}
 </style>
 </head>
 <body>
@@ -383,11 +413,19 @@ footer a{color:var(--blue)}
   <h1>Pendant la séance</h1>
   <p class="lead">Notez des faits que l'on peut vérifier : « 9h12, 4 groupes sur 6 reformulent la consigne », plutôt que « consigne floue ».</p>
 
+  <aside class="sheet notebook-dock" id="notebookDock" aria-label="Bloc-notes permanent">
+    <div class="notebook-head"><h2>Bloc-notes</h2><button type="button" class="notebook-close" id="notebookClose" aria-label="Fermer le bloc-notes">✕</button></div>
+    <p class="hint">Notes libres pour préparer l'entretien. Aucun nom d'élève.</p>
+    <div class="notebook-tools"><button type="button" class="mini" id="notebookTime">+ Heure actuelle</button><span id="notebookSaved" role="status">Sauvegarde locale</span></div>
+    <textarea id="notebookText" data-k="ent.notesLibres" aria-label="Notes libres de la visite" placeholder="Écris ici au fil de la séance…"></textarea>
+    <p class="hint notebook-foot">Conservé automatiquement dans la visite. Non inclus dans le compte rendu par défaut.</p>
+  </aside>
   <nav class="observe-nav" aria-label="Outils d'observation">
     <button type="button" data-observe="criteria" aria-pressed="true">Critères (14)</button>
     <button type="button" data-observe="timing" aria-pressed="false">Bilan des temps</button>
     <button type="button" data-observe="students" aria-pressed="false">Travail des élèves</button>
     <button type="button" data-observe="notes" aria-pressed="false">Notes de terrain</button>
+    <button type="button" class="notebook-open" id="notebookOpen" aria-expanded="false" aria-controls="notebookDock">✎ Bloc-notes</button>
     <div class="observe-status" id="observeStatus" aria-live="off"></div>
   </nav>
   <div data-observe-panel="criteria" id="observeCriteria">
@@ -494,6 +532,7 @@ footer a{color:var(--blue)}
   </div>
   <div class="sheet guidance">
     <h2>Croiser les observables avec le professeur</h2>
+    <details id="notebookReview" hidden><summary>Mes notes libres prises pendant la séance</summary><div id="notebookReviewText" class="notebook-review-text"></div><p class="hint">Notes personnelles de travail : elles ne sont pas ajoutées automatiquement au compte rendu.</p></details>
     <div id="timeCross"></div>
     <div id="studentCross"></div>
     <label class="field"><span>Analyse partagée des temps et du travail des élèves</span><textarea data-k="ent.tempsAnalyse" rows="3" placeholder="Quels élèves apprennent, comment le sait-on ? Quel lien avec les temps de parole, de recherche, d'aide et de synthèse ?"></textarea></label>
@@ -690,12 +729,25 @@ function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");setT
 function go(id){if(id!=="pendant")finishClass();document.body.classList.toggle("observing",id==="pendant");$$("section.step").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
   $$(".steps button").forEach(b=>b.toggleAttribute("aria-current",false));
   const b=$(`.steps button[data-go="${id}"]`);if(b)b.setAttribute("aria-current","step");
-  if(id==="entretien"){renderFacts();renderCross();renderDocCross();renderTimeCross();renderStudentCross()} if(id==="bilan")renderCR();
+  if(id==="entretien"){renderFacts();renderCross();renderDocCross();renderTimeCross();renderStudentCross();renderNotebookReview()} if(id==="bilan")renderCR();
   history.replaceState(null,"","#"+id);window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 
 /* champs simples */
-function bindFields(){$$("[data-k]").forEach(el=>{el.value=get(el.dataset.k);el.oninput=()=>{if(el.dataset.k==="prep.duree"){updateClassPlan(el);return}set(el.dataset.k,el.value);if(el.closest("#s-bilan"))renderCR()}})}
+function bindFields(){$$("[data-k]").forEach(el=>{el.value=get(el.dataset.k);el.oninput=()=>{if(el.dataset.k==="prep.duree"){updateClassPlan(el);return}set(el.dataset.k,el.value);if(el.id==="notebookText")saveNotebook();if(el.closest("#s-bilan"))renderCR()}})}
+function saveNotebook(){
+ try{localStorage.setItem(KEY,JSON.stringify(S));$("#notebookSaved").textContent="Enregistré sur cet appareil"}catch(e){$("#notebookSaved").textContent="Stockage indisponible : exporter la visite"}
+}
+function toggleNotebook(open){$("#notebookDock").classList.toggle("open",open);$("#notebookOpen").setAttribute("aria-expanded",String(open));if(open)$("#notebookText").focus()}
+$("#notebookOpen").onclick=()=>toggleNotebook(!$("#notebookDock").classList.contains("open"));
+$("#notebookClose").onclick=()=>toggleNotebook(false);
+$("#notebookTime").onclick=()=>{
+ const el=$("#notebookText"),a=el.selectionStart??el.value.length,b=el.selectionEnd??a;
+ const stamp=(a&&el.value[a-1]!=="\n"?"\n":"")+hhmm(Date.now())+" — ";
+ el.value=el.value.slice(0,a)+stamp+el.value.slice(b);set("ent.notesLibres",el.value);saveNotebook();el.focus();el.setSelectionRange(a+stamp.length,a+stamp.length);
+};
+function renderNotebookReview(){const note=String(get("ent.notesLibres")||"");$("#notebookReview").hidden=!note.trim();$("#notebookReviewText").textContent=note}
+
 
 /* Sous-rubriques de l'observation : la grille reste le point d'entrée */
 function showObservationPanel(id,scroll=false){
@@ -933,7 +985,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
 let armed=0;function confirmNew(){if(Date.now()-armed<3000)return true;armed=Date.now();toast("Touchez encore pour tout effacer");setTimeout(()=>menu.classList.add("open"),10);return false}
 $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(x.v!==3)throw 0;finishClass();S=Object.assign(blank(),x);save();init();toast("Visite reprise")}).catch(()=>toast("Ce fichier n'est pas une visite de cette version"));e.target.value=""};
 
-function init(){showObservationPanel("criteria");recoverTiming();recoverClass();$("#classMinutes").value=get("prep.duree");renderClassClock();renderTimeKeys();renderTiming();renderTimeHistory();migrateStudentNotes();renderStudentGrid();renderSampleHistory();renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
+function init(){toggleNotebook(false);$("#notebookSaved").textContent="Sauvegarde locale";showObservationPanel("criteria");recoverTiming();recoverClass();$("#classMinutes").value=get("prep.duree");renderClassClock();renderTimeKeys();renderTiming();renderTimeHistory();migrateStudentNotes();renderStudentGrid();renderSampleHistory();renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
 init();
 {const h=location.hash.replace(/^#\/?/,"");go(["avant","pendant","auto","entretien","bilan"].includes(h)?h:"avant")}
 </script>
