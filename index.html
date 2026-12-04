@@ -619,8 +619,8 @@ function bindFields(){$$("[data-k]").forEach(el=>{el.value=get(el.dataset.k);el.
 /* Sous-rubriques de l'observation : la grille reste le point d'entrée */
 function showObservationPanel(id,scroll=false){
  const panel=$(`[data-observe-panel="${id}"]`);if(!panel)return;
- $("[data-observe-panel]").forEach(el=>{el.hidden=el!==panel});
- $("[data-observe]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.observe===id));
+ $$("[data-observe-panel]").forEach(el=>{el.hidden=el!==panel});
+ $$("[data-observe]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.observe===id));
  if(scroll)window.scrollTo(0,0);
 }
 $(".observe-nav").addEventListener("click",e=>{const b=e.target.closest("[data-observe]");if(b)showObservationPanel(b.dataset.observe,true)});
@@ -645,7 +645,7 @@ function renderTiming(){const st=timeState(),now=Date.now(),{totals,total}=timeD
  $("#timeCurrent").innerHTML=(active?fmtTime(now-st.active.start):"00:00")+"<small>"+(active?esc(active.label):"En pause / arrêté")+"</small>";
  $("#timeStop").disabled=!active;
  $("#observeStatus").textContent=active?"Chrono actif : "+active.label+" · "+fmtTime(now-st.active.start)+" | Total : "+fmtTime(total):"Chrono arrêté · Temps classé : "+fmtTime(total);
- $("#timeKeys button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.time===active?.id));
+ $$("#timeKeys button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.time===active?.id));
  $("#timeBar").innerHTML=TIME_TYPES.filter(t=>totals[t.id]>0).map(t=>`<span style="width:${100*totals[t.id]/total}%;background:${t.color}" title="${esc(t.label)} : ${timePct(totals[t.id],total)}"></span>`).join("");
  $("#timeBar").setAttribute("aria-label",TIME_TYPES.map(t=>t.label+" "+fmtTime(totals[t.id])).join(", "));
  $("#timeLegend").innerHTML=TIME_TYPES.map(t=>`<div><i style="background:${t.color}"></i><span>${esc(t.label)}</span><strong>${fmtTime(totals[t.id])} · ${timePct(totals[t.id],total)}</strong></div>`).join("");
