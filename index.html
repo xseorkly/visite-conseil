@@ -280,6 +280,31 @@ footer a{color:var(--blue)}
  .timer-dock .timer-pause{position:absolute;bottom:8px;right:8px;width:calc((100% - 24px)/3);min-height:48px;font-size:13px;padding:5px}
 }
 @media print{.timer-dock{display:none!important}}
+
+.class-control{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px;margin-bottom:8px}
+.class-plan{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:650}
+.class-plan input{width:76px;padding:5px;border:1px solid var(--rule);border-radius:6px;background:#fff;font-size:16px}
+.class-actions{margin-top:5px}
+.class-actions button{width:100%;min-height:36px;padding:5px;font-size:14px}
+.class-readouts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.class-readouts strong{display:block;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}
+.class-readouts small{display:block;font-size:11px;line-height:1.2;color:var(--graphite)}
+#classProgress{width:100%;height:9px;display:block;margin:7px 0 2px;accent-color:var(--appui)}
+.class-control.over #classRemaining{color:#A12A2A}
+.class-control.soon #classRemaining{color:var(--axe)}
+.class-control.over #classProgress{accent-color:#A12A2A}
+#classState{font-size:11px;margin:3px 0 0}
+@media(min-width:1050px){.timer-dock .timekeys button{padding:7px 9px;min-height:39px}.timer-dock .clockrow{margin:4px 0 7px}.timer-dock .clock{font-size:21px}}
+@media(max-width:1049px){
+ body.observing main.wrap{padding-bottom:calc(var(--dock-height,370px) + 32px + env(safe-area-inset-bottom,0px))}
+ .timer-dock .class-control{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:5px;margin-bottom:5px}
+ .class-plan{font-size:11px}.class-plan input{width:57px;font-size:16px;padding:3px}
+ .class-actions{margin:0}.class-actions button{min-height:31px;font-size:12px}
+ .class-readouts{grid-column:1/-1;margin:0}.class-readouts strong{font-size:20px}
+ #classProgress{grid-column:1/-1;margin:1px 0}
+ #classState{grid-column:1/-1;margin:0}
+ .timer-dock .clockrow{margin-bottom:4px}
+}
 </style>
 </head>
 <body>
@@ -325,6 +350,7 @@ footer a{color:var(--blue)}
     <label><span>Établissement</span><input data-k="prep.etab" autocomplete="off"></label>
     <label><span>Date</span><input type="date" data-k="prep.date"></label>
     <label><span>Classe</span><input data-k="prep.classe" placeholder="ex. 4e B, 24 élèves" autocomplete="off"></label>
+    <label class="full"><span>Durée prévue du cours (minutes)</span><input type="number" min="1" max="600" step="1" data-k="prep.duree" placeholder="Ex. 55"></label>
     <label class="full"><span>Séance observée</span><input data-k="prep.seance" placeholder="Séquence, thème, place de la séance" autocomplete="off"></label>
     <label class="full"><span>Ce que les élèves doivent apprendre</span><textarea data-k="prep.objectif" placeholder="Pas la tâche : ce qu'ils sauront expliquer ou faire"></textarea></label>
     <label class="full"><span>Ce que l'enseignant·e veut que je regarde</span><textarea data-k="prep.demande"></textarea></label>
@@ -372,10 +398,17 @@ footer a{color:var(--blue)}
   </div>
   <aside class="sheet timer-dock" id="timebox" aria-label="Chronomètre permanent de la séance">
     <h2>Chronomètre</h2>
+    <div class="class-control">
+      <label class="class-plan"><span>Durée du cours (min)</span><input type="number" id="classMinutes" min="1" max="600" step="1" placeholder="55" inputmode="numeric" aria-label="Durée prévue du cours en minutes"></label>
+      <div class="class-actions"><button type="button" class="btn" id="classToggle">Démarrer le cours</button></div>
+      <div class="class-readouts"><div><strong id="classElapsed">00:00</strong><small>Temps de classe écoulé</small></div><div><strong id="classRemaining">—</strong><small id="classRemainingLabel">Temps restant</small></div></div>
+      <progress id="classProgress" max="100" value="0" aria-label="Progression du temps de classe"></progress>
+      <p class="hint" id="classState" aria-live="off">Durée à renseigner.</p>
+    </div>
     <div class="clockrow"><div class="clock" id="timeTotal"></div><div class="clock" id="timeCurrent"></div></div>
     <div class="timekeys" id="timeKeys"></div>
-    <button type="button" class="btn ghost timer-pause" id="timeStop">Ⅱ Pause / arrêt</button>
-    <p class="hint dock-hint">Un clic change de phase. Le chrono continue pendant la saisie des observations.</p>
+    <button type="button" class="btn ghost timer-pause" id="timeStop">Ⅱ Pause des phases</button>
+    <p class="hint dock-hint">Un clic change de phase. La pause des phases n'arrête pas le temps de classe. Le bouton de fin de cours arrête les deux chronos.</p>
   </aside>
   <div data-observe-panel="timing" hidden>
   <div class="sheet obsbox">
@@ -384,7 +417,7 @@ footer a{color:var(--blue)}
     <div class="timebar" id="timeBar" role="img" aria-label="Répartition des durées"></div>
     <div class="timelegend" id="timeLegend"></div>
     <details><summary>Historique et corrections</summary><div id="timeHistory"></div><button type="button" class="mini danger" id="timeClear">Effacer le chronométrage</button></details>
-    <p class="hint">Hors pauses et périodes non relevées. Le passage à une autre étape arrête le chrono. Les pourcentages ne sont ni des notes ni des normes : une explication magistrale peut être nécessaire et une manipulation ne garantit pas un apprentissage.</p>
+    <p class="hint">La répartition des phases exclut les pauses et périodes non relevées. Le temps de classe inclut ces périodes. Le passage à une autre étape arrête les deux chronos. Les pourcentages ne sont ni des notes ni des normes : une explication magistrale peut être nécessaire et une manipulation ne garantit pas un apprentissage.</p>
   </div>
   </div>
   <div data-observe-panel="students" hidden>
@@ -654,7 +687,7 @@ function set(k,v){const p=k.split(".");let o=S;p.slice(0,-1).forEach(x=>o=o[x]??
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 
 /* navigation */
-function go(id){if(id!=="pendant")stopTiming();document.body.classList.toggle("observing",id==="pendant");$$("section.step").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
+function go(id){if(id!=="pendant")finishClass();document.body.classList.toggle("observing",id==="pendant");$$("section.step").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
   $$(".steps button").forEach(b=>b.toggleAttribute("aria-current",false));
   const b=$(`.steps button[data-go="${id}"]`);if(b)b.setAttribute("aria-current","step");
   if(id==="entretien"){renderFacts();renderCross();renderDocCross();renderTimeCross();renderStudentCross()} if(id==="bilan")renderCR();
@@ -662,7 +695,7 @@ function go(id){if(id!=="pendant")stopTiming();document.body.classList.toggle("o
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 
 /* champs simples */
-function bindFields(){$$("[data-k]").forEach(el=>{el.value=get(el.dataset.k);el.oninput=()=>{set(el.dataset.k,el.value);if(el.closest("#s-bilan"))renderCR()}})}
+function bindFields(){$$("[data-k]").forEach(el=>{el.value=get(el.dataset.k);el.oninput=()=>{if(el.dataset.k==="prep.duree"){updateClassPlan(el);return}set(el.dataset.k,el.value);if(el.closest("#s-bilan"))renderCR()}})}
 
 /* Sous-rubriques de l'observation : la grille reste le point d'entrée */
 function showObservationPanel(id,scroll=false){
@@ -681,12 +714,31 @@ const TIME_TYPES=[
  {id:"transition",label:"Transitions / organisation",desc:"Installation, distribution, déplacement, attente",color:"#98601F"}
 ];
 function timeState(){return S.timing??={segments:[],active:null}}
+function classClock(){return S.classClock??={ms:timeDurations().total,start:null,checkpoint:null}}
+function classElapsed(now=Date.now()){const c=classClock();return Math.max(0,c.ms||0)+(c.start==null?0:Math.max(0,now-c.start))}
+function classPlan(){const n=Number(get("prep.duree"));return Number.isInteger(n)&&n>=1&&n<=600?n*60000:0}
+function updateClassPlan(el){const v=el.value,n=Number(v);if(v!==""&&(!Number.isInteger(n)||n<1||n>600)){el.setCustomValidity("Saisir une durée entière de 1 à 600 minutes.");el.reportValidity();return}el.setCustomValidity("");set("prep.duree",v);const other=el.id==="classMinutes"?$('[data-k="prep.duree"]'):$("#classMinutes");other.value=v;persistTiming();renderClassClock()}
+function startClass(now=Date.now()){const c=classClock();if(c.start!=null)return;c.start=now;c.checkpoint=now;persistTiming();renderClassClock(now)}
+function finishClass(now=Date.now()){stopTiming(now);const c=classClock();if(c.start!=null){c.ms=classElapsed(now);c.start=null;c.checkpoint=null;persistTiming()}renderClassClock(now)}
+function recoverClass(){const c=classClock();if(c.start!=null){c.ms=classElapsed(c.checkpoint??c.start);c.start=null;c.checkpoint=null;persistTiming()}}
+function renderClassClock(now=Date.now()){const c=classClock(),elapsed=classElapsed(now),plan=classPlan(),left=plan-elapsed,active=c.start!=null;
+ $("#classElapsed").textContent=fmtTime(elapsed);
+ $("#classRemaining").textContent=plan?fmtTime(Math.abs(left)):"—";
+ $("#classRemainingLabel").textContent=plan&&left<0?"Dépassement":"Temps restant";
+ $("#classProgress").value=plan?Math.min(100,elapsed/plan*100):0;
+ const box=$("#classProgress").closest(".class-control");box?.classList.toggle("over",!!plan&&left<=0);box?.classList.toggle("soon",!!plan&&left>0&&left<=300000);
+ $("#classToggle").textContent=active?"Terminer le cours":elapsed?"Reprendre le cours":"Démarrer le cours";
+ $("#classState").textContent=(!plan?"Durée prévue non renseignée. ":left<=0?"Durée prévue atteinte. ":"")+(active?"Cours en cours":elapsed?"Cours arrêté":"Prêt à démarrer");
+}
+$("#classMinutes").oninput=e=>updateClassPlan(e.target);
+$("#classToggle").onclick=()=>classClock().start!=null?finishClass():startClass();
+if(typeof ResizeObserver!=="undefined"){new ResizeObserver(entries=>{const h=entries[0]?.contentRect?.height;if(h>0)document.body.style.setProperty("--dock-height",Math.ceil($("#timebox").getBoundingClientRect().height)+"px")}).observe($("#timebox"))}
 function timeDurations(now=Date.now()){const st=timeState(),totals=Object.fromEntries(TIME_TYPES.map(t=>[t.id,0]));for(const seg of st.segments){if(Object.hasOwn(totals,seg.id)&&Number.isFinite(seg.ms)&&seg.ms>=0)totals[seg.id]+=seg.ms}if(st.active&&Object.hasOwn(totals,st.active.id))totals[st.active.id]+=Math.max(0,now-st.active.start);return {totals,total:Object.values(totals).reduce((a,b)=>a+b,0)}}
 function fmtTime(ms){const n=Math.max(0,Math.floor(ms/1000));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
 function timePct(ms,total){return total?(100*ms/total).toFixed(1).replace(".",",")+" %":"—"}
 function persistTiming(){save();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function stopTiming(now=Date.now()){const st=timeState();if(!st.active)return;const a=st.active;st.segments.push({id:a.id,start:a.start,ms:Math.max(0,now-a.start)});st.active=null;persistTiming();renderTiming();renderTimeHistory()}
-function startTiming(id,now=Date.now()){if(!TIME_TYPES.some(t=>t.id===id))return;const st=timeState();if(st.active?.id===id)return;stopTiming(now);st.active={id,start:now,checkpoint:now};persistTiming();renderTiming()}
+function startTiming(id,now=Date.now()){if(!TIME_TYPES.some(t=>t.id===id))return;startClass(now);const st=timeState();if(st.active?.id===id)return;stopTiming(now);st.active={id,start:now,checkpoint:now};persistTiming();renderTiming()}
 function renderTimeKeys(){$("#timeKeys").innerHTML=TIME_TYPES.map(t=>`<button type="button" data-time="${t.id}" aria-pressed="false" style="--tc:${t.color}"><span class="time-key-line"><span>${esc(t.label)}</span><span class="time-key-duration" data-duration>00:00</span></span><small>${esc(t.desc)}</small></button>`).join("")}
 function renderTiming(){const st=timeState(),now=Date.now(),{totals,total}=timeDurations(now),active=TIME_TYPES.find(t=>t.id===st.active?.id);
  $("#timeTotal").innerHTML=fmtTime(total)+"<small>Temps classé (min:s)</small>";
@@ -700,15 +752,15 @@ function renderTiming(){const st=timeState(),now=Date.now(),{totals,total}=timeD
 }
 function hhmm(ms){return new Date(ms).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 function renderTimeHistory(){const st=timeState();$("#timeHistory").innerHTML=st.segments.length?`<table class="obstable"><thead><tr><th>Début</th><th>Phase</th><th>Durée</th><th></th></tr></thead><tbody>${st.segments.map((seg,i)=>`<tr><td>${esc(hhmm(seg.start))}</td><td>${esc(TIME_TYPES.find(t=>t.id===seg.id)?.label||"Phase")}</td><td>${fmtTime(seg.ms)}</td><td><button type="button" data-remove-time="${i}" aria-label="Supprimer la phase">✕</button></td></tr>`).join("")}</tbody></table>`:"<p class='hint'>Aucune phase terminée.</p>"}
-function timingSummary(){const {totals,total}=timeDurations();if(!total)return "";const students=totals.eleves+totals.parole;return `<p><strong>Temps classé : ${fmtTime(total)} (min:s)</strong> · phases dominées par les élèves : ${fmtTime(students)} (${timePct(students,total)})</p><ul>${TIME_TYPES.map(t=>`<li>${esc(t.label)} : ${fmtTime(totals[t.id])} (${timePct(totals[t.id],total)})</li>`).join("")}</ul><p>Hors pauses et périodes non relevées. Interactions comptées à part ; aucun ratio idéal imposé.</p>`}
+function timingSummary(){const {totals,total}=timeDurations(),elapsed=classElapsed(),plan=classPlan();if(!total&&!elapsed&&!plan)return "";const students=totals.eleves+totals.parole;return `<p><strong>Durée prévue :</strong> ${plan?fmtTime(plan):"Non renseignée"} · <strong>Temps de classe écoulé :</strong> ${fmtTime(elapsed)} · <strong>Temps non classé :</strong> ${fmtTime(Math.max(0,elapsed-total))}${plan&&elapsed>plan?" · Dépassement : "+fmtTime(elapsed-plan):""}</p><p><strong>Temps classé : ${fmtTime(total)} (min:s)</strong> · phases dominées par les élèves : ${fmtTime(students)} (${timePct(students,total)})</p><ul>${TIME_TYPES.map(t=>`<li>${esc(t.label)} : ${fmtTime(totals[t.id])} (${timePct(totals[t.id],total)})</li>`).join("")}</ul><p>Hors pauses et périodes non relevées. Interactions comptées à part ; aucun ratio idéal imposé.</p>`}
 function renderTimeCross(){$("#timeCross").innerHTML="<h3>Temps de la séance</h3>"+(timingSummary()||"<p class='hint'>Pas de temps relevé.</p>")}
 $("#timeKeys").onclick=e=>{const b=e.target.closest("[data-time]");if(b)startTiming(b.dataset.time)};
 $("#timeStop").onclick=()=>stopTiming();
 $("#timeHistory").onclick=e=>{const b=e.target.closest("[data-remove-time]");if(b){timeState().segments.splice(+b.dataset.removeTime,1);persistTiming();renderTiming();renderTimeHistory()}};
-$("#timeClear").onclick=()=>{if(confirm("Effacer uniquement les temps relevés ?")){S.timing={segments:[],active:null};persistTiming();renderTiming();renderTimeHistory()}};
+$("#timeClear").onclick=()=>{if(confirm("Effacer les temps relevés et le temps de classe écoulé ? La durée prévue sera conservée.")){S.timing={segments:[],active:null};S.classClock={ms:0,start:null,checkpoint:null};persistTiming();renderTiming();renderClassClock();renderTimeHistory()}};
 function recoverTiming(){const st=timeState();if(st.active){const a=st.active;st.segments.push({id:a.id,start:a.start,ms:Math.max(0,(a.checkpoint||a.start)-a.start)});st.active=null;persistTiming()}}
-setInterval(()=>{const st=timeState();if(st.active){renderTiming();if(Date.now()-(st.active.checkpoint||0)>=5000){st.active.checkpoint=Date.now();persistTiming()}}},500);
-window.addEventListener("pagehide",()=>stopTiming());
+setInterval(()=>{const st=timeState(),c=classClock(),now=Date.now();let dirty=false;if(st.active){renderTiming();if(now-(st.active.checkpoint||0)>=5000){st.active.checkpoint=now;dirty=true}}if(c.start!=null){renderClassClock(now);if(now-(c.checkpoint||0)>=5000){c.checkpoint=now;dirty=true}}if(dirty)persistTiming()},500);
+window.addEventListener("pagehide",()=>finishClass());
 const STUDENTS=[
  ["engagement","Engagement et mise au travail","Les élèves entrent dans la tâche, maintiennent leur attention et produisent quelque chose ; repérer aussi les élèves en retrait."],
  ["comprehension","Compréhension de la consigne et du but","Ils reformulent ce qu'il faut faire et ce qu'ils doivent apprendre ; distinguent tâche et objectif."],
@@ -879,9 +931,9 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
   if(act==="new"&&confirmNew()){S=blank();save();init();go("avant");toast("Nouvelle visite")}
 });
 let armed=0;function confirmNew(){if(Date.now()-armed<3000)return true;armed=Date.now();toast("Touchez encore pour tout effacer");setTimeout(()=>menu.classList.add("open"),10);return false}
-$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(x.v!==3)throw 0;stopTiming();S=Object.assign(blank(),x);save();init();toast("Visite reprise")}).catch(()=>toast("Ce fichier n'est pas une visite de cette version"));e.target.value=""};
+$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(x.v!==3)throw 0;finishClass();S=Object.assign(blank(),x);save();init();toast("Visite reprise")}).catch(()=>toast("Ce fichier n'est pas une visite de cette version"));e.target.value=""};
 
-function init(){showObservationPanel("criteria");recoverTiming();renderTimeKeys();renderTiming();renderTimeHistory();migrateStudentNotes();renderStudentGrid();renderSampleHistory();renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
+function init(){showObservationPanel("criteria");recoverTiming();recoverClass();$("#classMinutes").value=get("prep.duree");renderClassClock();renderTimeKeys();renderTiming();renderTimeHistory();migrateStudentNotes();renderStudentGrid();renderSampleHistory();renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
 init();
 {const h=location.hash.replace(/^#\/?/,"");go(["avant","pendant","auto","entretien","bilan"].includes(h)?h:"avant")}
 </script>
