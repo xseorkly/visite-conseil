@@ -248,6 +248,38 @@ footer a{color:var(--blue)}
 .student-options button[data-option="nv"][aria-pressed=true]{background:var(--nv-bg);color:var(--ink);border-color:var(--nv)}
 .student-free{padding:14px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;margin:16px 0 24px}
 @media(max-width:500px){.student-options{grid-template-columns:1fr}}
+
+/* Chronomètre permanent : indépendant des sous-rubriques. */
+.timer-dock{position:fixed;z-index:9;background:var(--sheet);border-top:4px solid var(--blue);box-shadow:0 6px 24px rgba(28,43,47,.12);padding:12px;box-sizing:border-box}
+.timer-dock h2{margin:0 0 6px;font-size:18px}
+.timer-dock .clockrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.timer-dock .clock{font-size:26px;line-height:1.15;min-width:0}
+.timer-dock .clock small{font-size:11px;line-height:1.25;margin-top:3px}
+.timer-dock .timekeys button{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:44px}
+.timer-dock .timekeys .time-key-line{display:flex;align-items:baseline;justify-content:space-between;gap:5px;width:100%}
+.timer-dock .timekeys .time-key-duration{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;font-size:13px}
+.timer-dock .timer-pause{width:100%;margin-top:8px;min-height:44px}
+.timer-dock .timer-pause:disabled{opacity:.5;cursor:default}
+@media(min-width:1050px){
+ body.observing main.wrap{max-width:1160px;padding-right:352px}
+ .timer-dock{top:76px;right:max(16px,calc((100vw - 1160px)/2 + 16px));width:320px;max-height:calc(100dvh - 92px);overflow:auto}
+ .timer-dock .timekeys{grid-template-columns:1fr;gap:6px}
+ .timer-dock .timekeys button{padding:9px 10px}
+ .timer-dock .dock-hint{font-size:12px}
+}
+@media(max-width:1049px){
+ body.observing main.wrap{padding-bottom:calc(300px + env(safe-area-inset-bottom,0px))}
+ .timer-dock{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:760px;margin:auto;padding:8px}
+ .timer-dock h2,.timer-dock .dock-hint,.timer-dock .timekeys small{display:none}
+ .timer-dock .clockrow{margin:0 0 6px}
+ .timer-dock .clock{font-size:21px}
+ .timer-dock .timekeys{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .timer-dock .timekeys button{padding:5px;line-height:1.12;font-size:12px;min-height:48px}
+ .timer-dock .timekeys .time-key-line{flex-direction:column;gap:2px;align-items:flex-start}
+ .timer-dock .timekeys .time-key-duration{font-size:12px}
+ .timer-dock .timer-pause{position:absolute;bottom:8px;right:8px;width:calc((100% - 24px)/3);min-height:48px;font-size:13px;padding:5px}
+}
+@media print{.timer-dock{display:none!important}}
 </style>
 </head>
 <body>
@@ -327,7 +359,7 @@ footer a{color:var(--blue)}
 
   <nav class="observe-nav" aria-label="Outils d'observation">
     <button type="button" data-observe="criteria" aria-pressed="true">Critères (14)</button>
-    <button type="button" data-observe="timing" aria-pressed="false">Chronométrage</button>
+    <button type="button" data-observe="timing" aria-pressed="false">Bilan des temps</button>
     <button type="button" data-observe="students" aria-pressed="false">Travail des élèves</button>
     <button type="button" data-observe="notes" aria-pressed="false">Notes de terrain</button>
     <div class="observe-status" id="observeStatus" aria-live="off"></div>
@@ -338,12 +370,17 @@ footer a{color:var(--blue)}
   <div class="progress" id="progress"></div>
   <div id="grid"></div>
   </div>
-  <div data-observe-panel="timing" hidden>
-  <div class="sheet obsbox" id="timebox">
-    <h2>Chronométrage de la séance</h2>
-    <p class="hint">Un clic démarre une phase ; un autre la remplace. Classer l'activité dominante du groupe-classe, sans double comptage. Le chronométrage peut être interrompu et repris.</p>
-    <div class="clockrow"><div class="clock" id="timeTotal"></div><div class="clock" id="timeCurrent"></div><button type="button" class="btn ghost" id="timeStop">Pause / arrêt</button></div>
+  <aside class="sheet timer-dock" id="timebox" aria-label="Chronomètre permanent de la séance">
+    <h2>Chronomètre</h2>
+    <div class="clockrow"><div class="clock" id="timeTotal"></div><div class="clock" id="timeCurrent"></div></div>
     <div class="timekeys" id="timeKeys"></div>
+    <button type="button" class="btn ghost timer-pause" id="timeStop">Ⅱ Pause / arrêt</button>
+    <p class="hint dock-hint">Un clic change de phase. Le chrono continue pendant la saisie des observations.</p>
+  </aside>
+  <div data-observe-panel="timing" hidden>
+  <div class="sheet obsbox">
+    <h2>Répartition des temps de la séance</h2>
+    <p class="hint">Le chronomètre reste accessible à tout moment. Classer l'activité dominante du groupe-classe, sans double comptage.</p>
     <div class="timebar" id="timeBar" role="img" aria-label="Répartition des durées"></div>
     <div class="timelegend" id="timeLegend"></div>
     <details><summary>Historique et corrections</summary><div id="timeHistory"></div><button type="button" class="mini danger" id="timeClear">Effacer le chronométrage</button></details>
@@ -617,7 +654,7 @@ function set(k,v){const p=k.split(".");let o=S;p.slice(0,-1).forEach(x=>o=o[x]??
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 
 /* navigation */
-function go(id){if(id!=="pendant")stopTiming();$$("section.step").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
+function go(id){if(id!=="pendant")stopTiming();document.body.classList.toggle("observing",id==="pendant");$$("section.step").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
   $$(".steps button").forEach(b=>b.toggleAttribute("aria-current",false));
   const b=$(`.steps button[data-go="${id}"]`);if(b)b.setAttribute("aria-current","step");
   if(id==="entretien"){renderFacts();renderCross();renderDocCross();renderTimeCross();renderStudentCross()} if(id==="bilan")renderCR();
@@ -650,13 +687,13 @@ function timePct(ms,total){return total?(100*ms/total).toFixed(1).replace(".",",
 function persistTiming(){save();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function stopTiming(now=Date.now()){const st=timeState();if(!st.active)return;const a=st.active;st.segments.push({id:a.id,start:a.start,ms:Math.max(0,now-a.start)});st.active=null;persistTiming();renderTiming();renderTimeHistory()}
 function startTiming(id,now=Date.now()){if(!TIME_TYPES.some(t=>t.id===id))return;const st=timeState();if(st.active?.id===id)return;stopTiming(now);st.active={id,start:now,checkpoint:now};persistTiming();renderTiming()}
-function renderTimeKeys(){$("#timeKeys").innerHTML=TIME_TYPES.map(t=>`<button type="button" data-time="${t.id}" aria-pressed="false" style="--tc:${t.color}">${esc(t.label)}<small>${esc(t.desc)}</small></button>`).join("")}
+function renderTimeKeys(){$("#timeKeys").innerHTML=TIME_TYPES.map(t=>`<button type="button" data-time="${t.id}" aria-pressed="false" style="--tc:${t.color}"><span class="time-key-line"><span>${esc(t.label)}</span><span class="time-key-duration" data-duration>00:00</span></span><small>${esc(t.desc)}</small></button>`).join("")}
 function renderTiming(){const st=timeState(),now=Date.now(),{totals,total}=timeDurations(now),active=TIME_TYPES.find(t=>t.id===st.active?.id);
  $("#timeTotal").innerHTML=fmtTime(total)+"<small>Temps classé (min:s)</small>";
  $("#timeCurrent").innerHTML=(active?fmtTime(now-st.active.start):"00:00")+"<small>"+(active?esc(active.label):"En pause / arrêté")+"</small>";
  $("#timeStop").disabled=!active;
  $("#observeStatus").textContent=active?"Chrono actif : "+active.label+" · "+fmtTime(now-st.active.start)+" | Total : "+fmtTime(total):"Chrono arrêté · Temps classé : "+fmtTime(total);
- $$("#timeKeys button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.time===active?.id));
+ $$("#timeKeys button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.time===active?.id);const dur=b.querySelector("[data-duration]");if(dur)dur.textContent=fmtTime(totals[b.dataset.time]||0)});
  $("#timeBar").innerHTML=TIME_TYPES.filter(t=>totals[t.id]>0).map(t=>`<span style="width:${100*totals[t.id]/total}%;background:${t.color}" title="${esc(t.label)} : ${timePct(totals[t.id],total)}"></span>`).join("");
  $("#timeBar").setAttribute("aria-label",TIME_TYPES.map(t=>t.label+" "+fmtTime(totals[t.id])).join(", "));
  $("#timeLegend").innerHTML=TIME_TYPES.map(t=>`<div><i style="background:${t.color}"></i><span>${esc(t.label)}</span><strong>${fmtTime(totals[t.id])} · ${timePct(totals[t.id],total)}</strong></div>`).join("");
