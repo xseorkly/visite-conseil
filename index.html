@@ -76,7 +76,7 @@ h2{font-size:19px;margin:30px 0 10px;letter-spacing:-.01em}
 .log .x{border:0;background:none;color:var(--nv);cursor:pointer;padding:0 4px}
 .empty{color:var(--nv);font-size:15px;margin:8px 0 0}
 
-/* grille des 12 points */
+/* grille des 14 points */
 .group{margin-top:26px}
 .group h2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;margin:0 0 8px}
 .group h2 small{font-weight:400;font-size:14px;color:var(--graphite)}
@@ -231,6 +231,14 @@ footer a{color:var(--blue)}
 .studentitem select,.studentitem textarea{width:100%;padding:8px;border:1px solid var(--rule);border-radius:6px;background:white}
 .studentitem textarea{margin-top:6px}
 @media(max-width:440px){.obsbox{padding:10px}.timekeys button{padding:8px;font-size:14px}}
+
+.observe-nav{position:sticky;top:60px;z-index:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--rule)}
+.observe-nav button{padding:9px 5px;min-height:44px;background:white;border:1px solid var(--rule);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.observe-nav button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+.observe-status{grid-column:1/-1;color:var(--graphite);font-size:13px;font-variant-numeric:tabular-nums}
+.observe-heading{margin-top:18px}
+[data-observe-panel][hidden]{display:none!important}
+@media(max-width:540px){.observe-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -308,6 +316,20 @@ footer a{color:var(--blue)}
   <h1>Pendant la séance</h1>
   <p class="lead">Notez des faits que l'on peut vérifier : « 9h12, 4 groupes sur 6 reformulent la consigne », plutôt que « consigne floue ».</p>
 
+  <nav class="observe-nav" aria-label="Outils d'observation">
+    <button type="button" data-observe="criteria" aria-pressed="true">Critères (14)</button>
+    <button type="button" data-observe="timing" aria-pressed="false">Chronométrage</button>
+    <button type="button" data-observe="students" aria-pressed="false">Travail des élèves</button>
+    <button type="button" data-observe="notes" aria-pressed="false">Notes de terrain</button>
+    <div class="observe-status" id="observeStatus" aria-live="off"></div>
+  </nav>
+  <div data-observe-panel="criteria" id="observeCriteria">
+    <h2 class="observe-heading">Grille d'observation du professeur</h2>
+    <p class="hint">Les 14 critères sont accessibles ci-dessous. Sélectionnez un point d'appui, un axe à travailler ou « Non vu », puis précisez le fait observé. Les outils complémentaires sont accessibles à tout moment par les boutons ci-dessus.</p>
+  <div class="progress" id="progress"></div>
+  <div id="grid"></div>
+  </div>
+  <div data-observe-panel="timing" hidden>
   <div class="sheet obsbox" id="timebox">
     <h2>Chronométrage de la séance</h2>
     <p class="hint">Un clic démarre une phase ; un autre la remplace. Classer l'activité dominante du groupe-classe, sans double comptage. Le chronométrage peut être interrompu et repris.</p>
@@ -318,6 +340,8 @@ footer a{color:var(--blue)}
     <details><summary>Historique et corrections</summary><div id="timeHistory"></div><button type="button" class="mini danger" id="timeClear">Effacer le chronométrage</button></details>
     <p class="hint">Hors pauses et périodes non relevées. Le passage à une autre étape arrête le chrono. Les pourcentages ne sont ni des notes ni des normes : une explication magistrale peut être nécessaire et une manipulation ne garantit pas un apprentissage.</p>
   </div>
+  </div>
+  <div data-observe-panel="students" hidden>
   <div class="sheet obsbox" id="studentIndicators">
     <h2>Le travail réel des élèves</h2>
     <p class="hint">Observer les élèves et les preuves de leurs apprentissages : ce qu'ils font, disent, écrivent, expliquent ou corrigent. Renseigner seulement les indicateurs observables ; ne pas identifier les élèves.</p>
@@ -337,6 +361,8 @@ footer a{color:var(--blue)}
     <div id="sampleHistory"></div>
     <p class="hint">Les relevés sont des instantanés, pas des mesures exhaustives. Comparer uniquement des situations et des périmètres comparables.</p>
   </div>
+  </div>
+  <div data-observe-panel="notes" hidden>
   <div class="sheet log">
     <form id="logForm">
       <input id="logInput" placeholder="Un fait observé, sans nom d'élève" aria-label="Fait observé" autocomplete="off">
@@ -357,8 +383,7 @@ footer a{color:var(--blue)}
     <label class="field"><span>Autres traces ou indicateurs d'apprentissage</span><textarea data-k="ent.traces" rows="2" placeholder="Productions anonymisées, erreurs récurrentes, reformulations, résultats agrégés"></textarea></label>
     <p class="hint">Ces notes de travail ne sont pas reprises automatiquement dans la synthèse finale.</p>
   </div>
-  <div class="progress" id="progress"></div>
-  <div id="grid"></div>
+  </div>
   <div class="row"><button class="btn" data-go="auto">Passer à l'autoévaluation</button></div>
 </section>
 
@@ -591,6 +616,14 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 /* champs simples */
 function bindFields(){$$("[data-k]").forEach(el=>{el.value=get(el.dataset.k);el.oninput=()=>{set(el.dataset.k,el.value);if(el.closest("#s-bilan"))renderCR()}})}
 
+/* Sous-rubriques de l'observation : la grille reste le point d'entrée */
+function showObservationPanel(id,scroll=false){
+ const panel=$(`[data-observe-panel="${id}"]`);if(!panel)return;
+ $("[data-observe-panel]").forEach(el=>{el.hidden=el!==panel});
+ $("[data-observe]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.observe===id));
+ if(scroll)window.scrollTo(0,0);
+}
+$(".observe-nav").addEventListener("click",e=>{const b=e.target.closest("[data-observe]");if(b)showObservationPanel(b.dataset.observe,true)});
 /* Chronométrage et indicateurs du travail des élèves */
 const TIME_TYPES=[
  {id:"prof",label:"Professeur · parole",desc:"Consignes, explications, synthèse",color:"#245783"},
@@ -611,6 +644,7 @@ function renderTiming(){const st=timeState(),now=Date.now(),{totals,total}=timeD
  $("#timeTotal").innerHTML=fmtTime(total)+"<small>Temps classé (min:s)</small>";
  $("#timeCurrent").innerHTML=(active?fmtTime(now-st.active.start):"00:00")+"<small>"+(active?esc(active.label):"En pause / arrêté")+"</small>";
  $("#timeStop").disabled=!active;
+ $("#observeStatus").textContent=active?"Chrono actif : "+active.label+" · "+fmtTime(now-st.active.start)+" | Total : "+fmtTime(total):"Chrono arrêté · Temps classé : "+fmtTime(total);
  $("#timeKeys button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.time===active?.id));
  $("#timeBar").innerHTML=TIME_TYPES.filter(t=>totals[t.id]>0).map(t=>`<span style="width:${100*totals[t.id]/total}%;background:${t.color}" title="${esc(t.label)} : ${timePct(totals[t.id],total)}"></span>`).join("");
  $("#timeBar").setAttribute("aria-label",TIME_TYPES.map(t=>t.label+" "+fmtTime(totals[t.id])).join(", "));
@@ -765,7 +799,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
 let armed=0;function confirmNew(){if(Date.now()-armed<3000)return true;armed=Date.now();toast("Touchez encore pour tout effacer");setTimeout(()=>menu.classList.add("open"),10);return false}
 $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(x.v!==3)throw 0;stopTiming();S=Object.assign(blank(),x);save();init();toast("Visite reprise")}).catch(()=>toast("Ce fichier n'est pas une visite de cette version"));e.target.value=""};
 
-function init(){recoverTiming();renderTimeKeys();renderTiming();renderTimeHistory();renderStudentGrid();renderSampleHistory();renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
+function init(){showObservationPanel("criteria");recoverTiming();renderTimeKeys();renderTiming();renderTimeHistory();renderStudentGrid();renderSampleHistory();renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
 init();
 {const h=location.hash.replace(/^#\/?/,"");go(["avant","pendant","auto","entretien","bilan"].includes(h)?h:"avant")}
 </script>
