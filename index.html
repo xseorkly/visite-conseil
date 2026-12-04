@@ -239,6 +239,15 @@ footer a{color:var(--blue)}
 .observe-heading{margin-top:18px}
 [data-observe-panel][hidden]{display:none!important}
 @media(max-width:540px){.observe-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.student-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+.student-options button{display:flex;align-items:flex-start;gap:8px;text-align:left;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:14px;cursor:pointer;line-height:1.35;min-height:44px}
+.student-options button::before{content:"";width:16px;height:16px;border:1.5px solid var(--graphite);border-radius:4px;flex:none;margin-top:1px}
+.student-options button[aria-pressed=true]{background:var(--appui-bg);color:var(--appui);border-color:var(--appui)}
+.student-options button[aria-pressed=true]::before{content:"✓";background:var(--appui);color:#fff;border-color:var(--appui);text-align:center;line-height:16px}
+.student-options button[data-option="nv"][aria-pressed=true]{background:var(--nv-bg);color:var(--ink);border-color:var(--nv)}
+.student-free{padding:14px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;margin:16px 0 24px}
+@media(max-width:500px){.student-options{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -345,7 +354,9 @@ footer a{color:var(--blue)}
   <div class="sheet obsbox" id="studentIndicators">
     <h2>Le travail réel des élèves</h2>
     <p class="hint">Observer les élèves et les preuves de leurs apprentissages : ce qu'ils font, disent, écrivent, expliquent ou corrigent. Renseigner seulement les indicateurs observables ; ne pas identifier les élèves.</p>
+    <p class="hint">Cochez plusieurs constats par thème si nécessaire (des groupes différents peuvent avoir des comportements différents). Laissez vide si vous ne souhaitez pas renseigner le thème, ou choisissez « Non observé ».</p>
     <div id="studentGrid"></div>
+    <label class="field student-free"><span>Observations libres sur le travail des élèves</span><small>Une seule zone pour l'ensemble : faits, exemples, contrastes entre groupes, questions pour l'entretien ou contexte des relevés. Aucun nom d'élève.</small><textarea data-k="students.commentaire" rows="5" placeholder="Ex. à 10h15, deux groupes testent plusieurs solutions ; un autre attend la validation du professeur."></textarea></label>
     <h2>Relevés ponctuels quantifiés</h2>
     <p class="hint">À plusieurs moments de la séance, relever un effectif sur un groupe clairement défini. Exemple : 18 élèves engagés sur 24 observés. Ne pas extrapoler à toute la classe si seul un groupe est observé.</p>
     <form id="sampleForm">
@@ -355,7 +366,7 @@ footer a{color:var(--blue)}
         <label>Nombre constaté<input type="number" id="sampleN" min="0" step="1" required></label>
         <label>Nombre observé<input type="number" id="sampleD" min="1" step="1" required></label>
       </div>
-      <label class="field"><span>Contexte / preuve (sans noms)</span><input id="sampleNote" placeholder="Ex. test individuel, après 10 min de recherche"></label>
+      <label class="field"><span>Moment du relevé (facultatif)</span><select id="sampleNote"><option value="">Non précisé</option><option>Début / mise au travail</option><option>Recherche / résolution</option><option>Manipulation / expérimentation</option><option>Travail individuel</option><option>Travail en groupes</option><option>Échanges / restitution</option><option>Évaluation / vérification</option><option>Synthèse / fin de séance</option></select></label>
       <div class="row"><button class="btn" type="submit">Ajouter le relevé horodaté</button></div>
     </form>
     <div id="sampleHistory"></div>
@@ -673,14 +684,48 @@ const STUDENTS=[
  ["equite","Accès de tous aux apprentissages","Les élèves en difficulté ont accès à la tâche et progressent ; les aides ne font pas le travail à leur place."]
 ];
 const STUDENT_LEVELS={"":"Non renseigné",visible:"Observable étayé",partiel:"Partiel / contrasté",question:"Point à explorer",nv:"Non observé / non pertinent"};
-function renderStudentGrid(){$("#studentGrid").innerHTML=STUDENTS.map(([id,t,d])=>`<div class="studentitem"><h3>${esc(t)}</h3><p>${esc(d)}</p><select aria-label="${esc(t)} : constat" data-k="students.${id}Level">${Object.entries(STUDENT_LEVELS).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</select><textarea aria-label="${esc(t)} : fait observé" data-k="students.${id}Note" rows="2" placeholder="Fait, exemple, contre-exemple ou question ; aucun nom"></textarea></div>`).join("")}
+const STUDENT_CHOICES={
+ engagement:["Entrent rapidement dans la tâche","Restent engagés dans le travail","Se mettent au travail après relance","Certains restent en retrait ou se dispersent"],
+ comprehension:["Reformulent la consigne","Identifient ce qu'ils doivent apprendre","Appliquent la consigne sans pouvoir l'expliquer","Demandent des précisions ou restent bloqués"],
+ autonomie:["Choisissent une stratégie","Utilisent les ressources disponibles","Sollicitent une aide ciblée","Attendent la validation ou la réponse du professeur"],
+ raisonnement:["Formulent des hypothèses","Justifient un choix ou une solution","Testent et interprètent les résultats","Exécutent des étapes sans expliquer"],
+ cooperation:["Se répartissent les rôles","Échangent et argumentent","S'entraident sans faire à la place","Participation inégale / élèves spectateurs"],
+ erreurs:["Repèrent et expliquent une erreur","Corrigent et testent à nouveau","Utilisent un retour pour progresser","Abandonnent ou attendent la correction"],
+ traces:["Produisent une trace individuelle","Produisent une trace collective","Justifient la production par une explication","Production incomplète ou copiée sans compréhension établie"],
+ transfert:["Mobilisent des acquis antérieurs","Réinvestissent une notion dans une autre situation","Utilisent un vocabulaire scientifique exact","Ne parviennent pas encore à réinvestir la notion"],
+ equite:["Tous les élèves observés accèdent à la tâche","Les aides permettent de progresser","Les élèves en difficulté participent","Certains élèves restent exclus de l'activité ou bloqués"]
+};
+function studentSelected(id){const v=get("students."+id+"Choices");return Array.isArray(v)?v:[]}
+function studentOptionLabel(id,v){return v==="nv"?"Non observé / non pertinent":STUDENT_CHOICES[id]?.[Number(v)]||""}
+function migrateStudentNotes(){
+ const st=S.students;if(!st)return;
+ const old=STUDENTS.filter(([id])=>st[id+"Note"]).map(([id,t])=>t+" : "+st[id+"Note"]);
+ if(old.length){st.commentaire=[st.commentaire,...old].filter(Boolean).join("\n");STUDENTS.forEach(([id])=>delete st[id+"Note"]);save()}
+}
+function renderStudentGrid(){$("#studentGrid").innerHTML=STUDENTS.map(([id,t,d])=>{
+ const selected=studentSelected(id),options=STUDENT_CHOICES[id].map((l,i)=>[String(i),l]).concat([["nv","Non observé / non pertinent"]]);
+ const old=get("students."+id+"Level");
+ return `<div class="studentitem" data-student="${id}"><h3>${esc(t)}</h3><p>${esc(d)}</p><div class="student-options" role="group" aria-label="${esc(t)}">${options.map(([v,l])=>`<button type="button" data-option="${v}" aria-pressed="${selected.includes(v)}">${esc(l)}</button>`).join("")}</div>${old&&!selected.length?`<p class="legacy-student">Ancien constat conservé : ${esc(STUDENT_LEVELS[old]||old)}</p>`:""}</div>`
+ }).join("")}
+$("#studentGrid").addEventListener("click",e=>{
+ const b=e.target.closest("[data-option]");if(!b)return;
+ const item=b.closest("[data-student]"),id=item.dataset.student,v=b.dataset.option,old=studentSelected(id);
+ const next=old.includes(v)?old.filter(x=>x!==v):v==="nv"?["nv"]:old.filter(x=>x!=="nv").concat(v);
+ set("students."+id+"Choices",next);set("students."+id+"Level","");
+ item.querySelector(".legacy-student")?.remove();
+ item.querySelectorAll("[data-option]").forEach(x=>x.setAttribute("aria-pressed",next.includes(x.dataset.option)));
+});
 const SAMPLE_LABELS={engagement:"Engagement",comprehension:"Reformulation / explication",autonomie:"Autonomie",attente:"Attente / blocage",trace:"Trace pertinente",raisonnement:"Justification / hypothèse",participation:"Participation"};
 function samples(){return S.samples??=[]}
 function sampleTable(edit=false){return samples().length?`<table class="obstable"><thead><tr><th>Heure / indicateur</th><th>Effectif</th><th>Contexte</th>${edit?"<th></th>":""}</tr></thead><tbody>${samples().map((a,i)=>`<tr><td>${esc(hhmm(a.at))}<br>${esc(SAMPLE_LABELS[a.kind]||a.kind)}</td><td>${esc(a.n)}/${esc(a.d)}<br>${timePct(a.n,a.d)}</td><td>${esc(a.scope)}${a.note?" : "+esc(a.note):""}</td>${edit?`<td><button type="button" data-remove-sample="${i}" aria-label="Supprimer le relevé">✕</button></td>`:""}</tr>`).join("")}</tbody></table>`:""}
 function renderSampleHistory(){$("#sampleHistory").innerHTML=sampleTable(true)||"<p class='hint'>Aucun relevé quantifié.</p>"}
 $("#sampleForm").onsubmit=e=>{e.preventDefault();const n=Number($("#sampleN").value),d=Number($("#sampleD").value);if(!Number.isInteger(n)||!Number.isInteger(d)||n<0||d<1||n>d){toast("Le nombre constaté doit être compris entre 0 et le nombre observé.");return}samples().push({at:Date.now(),kind:$("#sampleKind").value,scope:$("#sampleScope").value,n,d,note:$("#sampleNote").value.trim()});$("#sampleN").value="";$("#sampleD").value="";$("#sampleNote").value="";save();renderSampleHistory()};
 $("#sampleHistory").onclick=e=>{const b=e.target.closest("[data-remove-sample]");if(b){samples().splice(+b.dataset.removeSample,1);save();renderSampleHistory()}};
-function studentSummary(){const entries=STUDENTS.filter(([id])=>{const l=get("students."+id+"Level");return (l&&l!=="nv")||get("students."+id+"Note")});return (entries.length?`<ul>${entries.map(([id,t])=>`<li><strong>${esc(t)}</strong>${get("students."+id+"Level")?" — "+esc(STUDENT_LEVELS[get("students."+id+"Level")]||""):""}${get("students."+id+"Note")?" : "+esc(get("students."+id+"Note")):""}</li>`).join("")}</ul>`:"")+sampleTable(false)}
+function studentSummary(){
+ const entries=STUDENTS.map(([id,t])=>{const selected=studentSelected(id).filter(v=>v!=="nv").map(v=>studentOptionLabel(id,v)).filter(Boolean);const old=get("students."+id+"Level");return {t,labels:selected.length?selected:old&&old!=="nv"?[STUDENT_LEVELS[old]||old]:[]}}).filter(x=>x.labels.length);
+ const note=get("students.commentaire");
+ return (entries.length?`<ul>${entries.map(x=>`<li><strong>${esc(x.t)}</strong> : ${x.labels.map(esc).join(" ; ")}</li>`).join("")}</ul>`:"")+(note?`<p><strong>Observations libres :</strong></p>${para(note)}`:"")+sampleTable(false)
+}
 function renderStudentCross(){$("#studentCross").innerHTML="<h3>Travail et apprentissages des élèves</h3>"+(studentSummary()||"<p class='hint'>Aucun indicateur renseigné.</p>")+"<p class='hint'>Quelles preuves avons-nous ? Quels élèves ne sont pas représentés ? Quelle trace complémentaire recueillir ?</p>"}
 
 /* grille */
@@ -799,7 +844,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
 let armed=0;function confirmNew(){if(Date.now()-armed<3000)return true;armed=Date.now();toast("Touchez encore pour tout effacer");setTimeout(()=>menu.classList.add("open"),10);return false}
 $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(x.v!==3)throw 0;stopTiming();S=Object.assign(blank(),x);save();init();toast("Visite reprise")}).catch(()=>toast("Ce fichier n'est pas une visite de cette version"));e.target.value=""};
 
-function init(){showObservationPanel("criteria");recoverTiming();renderTimeKeys();renderTiming();renderTimeHistory();renderStudentGrid();renderSampleHistory();renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
+function init(){showObservationPanel("criteria");recoverTiming();renderTimeKeys();renderTiming();renderTimeHistory();migrateStudentNotes();renderStudentGrid();renderSampleHistory();renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
 init();
 {const h=location.hash.replace(/^#\/?/,"");go(["avant","pendant","auto","entretien","bilan"].includes(h)?h:"avant")}
 </script>
