@@ -184,6 +184,26 @@ footer a{color:var(--blue)}
   #s-bilan>*:not(.cr){display:none!important}
   .cr{border:0;box-shadow:none;padding:0;margin:0}
 }
+
+/* Accompagnement contextualisé */
+.guidance{padding:16px 18px;margin:16px 0;border-left:4px solid var(--blue);background:#fff}
+.guidance h2,.guidance h3{margin:0 0 8px}
+.guidance p{margin:6px 0}
+.guidance .hint{margin-top:8px}
+.pathway{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.pathway div{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:12px}
+.pathway strong{display:block;color:var(--blue)}
+.doc-card{padding:12px 15px;border-bottom:1px solid var(--rule)}
+.doc-card:last-child{border-bottom:0}
+.doc-card h3{font-size:16px;margin:0 0 4px}
+.doc-card p{font-size:14px;color:var(--graphite);margin:0 0 6px}
+.doc-card select,.field select{width:100%;padding:8px;border:1px solid var(--rule);border-radius:8px;background:#fff}
+.doc-card textarea{min-height:56px}
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guide-grid>div{padding:12px;border:1px solid var(--rule);border-radius:8px;background:#fff}
+.guide-grid h3{font-size:15px;margin:0 0 6px}
+.guide-grid p{margin:0;font-size:14px}
+@media(max-width:600px){.pathway,.guide-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -217,7 +237,13 @@ footer a{color:var(--blue)}
 <!-- 1 · AVANT -->
 <section class="step" id="s-avant">
   <h1>Avant la visite</h1>
-  <p class="lead">Cinq minutes, la veille de préférence. Demandez à l'enseignant ce qu'il aimerait que vous regardiez.</p>
+  <p class="lead">Préparer ensemble le regard porté sur les apprentissages et identifier les besoins du professeur, sans transformer la visite en inspection.</p>
+  <div class="sheet guidance">
+    <h2>Une visite-conseil, pas une inspection</h2>
+    <p>La séance observée reste <strong>un observable parmi d'autres</strong>. Elle ne permet pas, à elle seule, de conclure sur l'ensemble des pratiques du professeur. Le formateur accompagne, questionne, aide à vérifier la justesse disciplinaire et à construire des pistes de progrès ; il ne se substitue pas à l'inspecteur.</p>
+    <div class="pathway"><div><strong>Avant</strong>Contextualiser à partir de documents et des attentes.</div><div><strong>Pendant</strong>Recueillir des faits et des traces d'apprentissage.</div><div><strong>Après</strong>Analyser ensemble, définir les besoins et organiser le suivi.</div></div>
+    <p class="hint">Les indicateurs sont des repères pour le dialogue, non des critères de notation ni un jugement global.</p>
+  </div>
   <div class="cartouche">
     <label><span>Enseignant·e</span><input data-k="prep.prof" autocomplete="off"></label>
     <label><span>Établissement</span><input data-k="prep.etab" autocomplete="off"></label>
@@ -227,11 +253,25 @@ footer a{color:var(--blue)}
     <label class="full"><span>Ce que les élèves doivent apprendre</span><textarea data-k="prep.objectif" placeholder="Pas la tâche : ce qu'ils sauront expliquer ou faire"></textarea></label>
     <label class="full"><span>Ce que l'enseignant·e veut que je regarde</span><textarea data-k="prep.demande"></textarea></label>
   </div>
+  <h2>Replacer la séance dans la séquence</h2>
+  <div class="sheet guidance">
+    <label class="field"><span>Programme, connaissances et compétences visées</span><textarea data-k="prep.programme" rows="2" placeholder="Cycle, attendus, connaissances, compétences ciblées"></textarea></label>
+    <label class="field"><span>Avant la séance : acquis et prérequis</span><textarea data-k="prep.amont" rows="2" placeholder="Ce qui a déjà été travaillé et les difficultés repérées"></textarea></label>
+    <label class="field"><span>Après la séance : réinvestissement et évaluation</span><textarea data-k="prep.aval" rows="2" placeholder="Suite de la séquence, trace attendue et vérification des acquis"></textarea></label>
+  </div>
+  <h2>Documents et observables à recueillir en amont</h2>
+  <p class="lead">Solliciter quelques documents utiles, selon le contexte et avec l'accord du professeur. Ne pas exiger un dossier exhaustif. Un document non consulté ne constitue pas un point faible.</p>
+  <div class="sheet" id="docGrid"></div>
+  <div class="sheet guidance">
+    <h3>Premier échange sur les besoins</h3>
+    <label class="field"><span>Attentes, difficultés, questions du professeur</span><textarea data-k="prep.besoins" rows="2" placeholder="Ex. construire la progression, évaluer, maîtriser une notion technique, différencier"></textarea></label>
+    <label class="field"><span>Objet de travail convenu pour la visite</span><textarea data-k="prep.focus" rows="2" placeholder="Un ou deux points à observer en priorité"></textarea></label>
+  </div>
   <h2>À dire avant la séance</h2>
   <ul class="tips">
-    <li>« Je viens pour regarder avec vous ce que les élèves apprennent. Ce n'est pas une évaluation. »</li>
-    <li>« Le compte rendu est pour vous. Il ne sera transmis à personne sans votre accord. »</li>
-    <li>Demandez le déroulé (même bref) et une trace d'une séance précédente.</li>
+    <li>« Je viens pour regarder avec vous ce que les élèves apprennent. Ce n'est pas une inspection : nous allons analyser les apprentissages et vos besoins d'accompagnement. »</li>
+    <li>« Nous convenons ensemble de la synthèse, de ses destinataires et des modalités de suivi, dans le cadre institutionnel applicable. »</li>
+    <li>Demandez le déroulé, la place dans la séquence et, si possible, quelques traces anonymisées. Ne recopiez aucun nom ni aucune note individuelle identifiable.</li>
   </ul>
   <div class="row"><button class="btn" data-go="pendant">Commencer l'observation</button></div>
 </section>
@@ -249,6 +289,18 @@ footer a{color:var(--blue)}
     <ol id="logList"></ol>
   </div>
 
+  <div class="sheet guidance">
+    <h2>Observer sans surinterpréter</h2>
+    <div class="guide-grid">
+      <div><h3>Apprentissages</h3><p>Que font, disent, écrivent ou expliquent les élèves ? Un produit réussi ne suffit pas à prouver la compréhension.</p></div>
+      <div><h3>Rigueur scientifique et technique</h3><p>Les notions, unités, schémas, modèles et explications sont-ils exacts ? Distinguer une erreur établie d'une question à vérifier.</p></div>
+      <div><h3>Continuité pédagogique</h3><p>La séance est-elle cohérente avec les acquis précédents, les objectifs du programme et les évaluations prévues ?</p></div>
+      <div><h3>Triangulation</h3><p>Croiser les faits de classe avec les documents et les explications du professeur ; signaler ce qui reste non observé.</p></div>
+    </div>
+    <label class="field"><span>Question de rigueur disciplinaire à éclaircir</span><textarea data-k="ent.rigueur" rows="2" placeholder="Notion, formulation, source à vérifier ; distinguer faits et hypothèses"></textarea></label>
+    <label class="field"><span>Autres traces ou indicateurs d'apprentissage</span><textarea data-k="ent.traces" rows="2" placeholder="Productions anonymisées, erreurs récurrentes, reformulations, résultats agrégés"></textarea></label>
+    <p class="hint">Ces notes de travail ne sont pas reprises automatiquement dans la synthèse finale.</p>
+  </div>
   <div class="progress" id="progress"></div>
   <div id="grid"></div>
   <div class="row"><button class="btn" data-go="auto">Passer à l'autoévaluation</button></div>
@@ -261,6 +313,7 @@ footer a{color:var(--blue)}
   <div class="choice modal" role="group" aria-label="Modalité">
     <button type="button" data-m="ecrit"><span class="lg">Par écrit, juste après</span><span class="sm">Écrit</span></button><button type="button" data-m="oral"><span class="lg">À l'oral, en début d'entretien</span><span class="sm">Oral</span></button><button type="button" data-m="plus">Plus tard</button>
   </div>
+  <div class="sheet guidance"><h3>Une démarche réflexive, pas un jugement sur soi</h3><p>Décrire ce qui s'est passé, identifier les preuves d'apprentissage, expliquer ses choix, envisager une alternative puis préciser l'aide dont on a besoin. L'enseignant peut ne pas avoir de réponse immédiate.</p></div>
   <div class="sheet selfbox" id="selfQ"></div>
   <h2>Situez-vous sur ces affirmations</h2>
   <p class="lead" style="margin-bottom:10px">« En partie » et « Je ne sais pas » sont des réponses utiles.</p>
@@ -277,7 +330,18 @@ footer a{color:var(--blue)}
     <div class="sheet ap"><h3>Points d'appui observés</h3><ul id="fAppui"></ul></div>
     <div class="sheet ax"><h3>À travailler</h3><ul id="fAxe"></ul></div>
   </div>
+  <div class="sheet guidance">
+    <h2>Croiser les observables avec le professeur</h2>
+    <div id="docCross"></div>
+    <p class="hint">Les documents et notes de travail servent à questionner ; ils ne sont pas reproduits automatiquement dans le compte rendu.</p>
+    <label class="field"><span>Ce que les différentes sources permettent de constater</span><textarea data-k="ent.convergence" rows="2" placeholder="Fait de classe + trace documentaire + éclairage du professeur"></textarea></label>
+    <label class="field"><span>Ce qui reste incertain ou à vérifier</span><textarea data-k="ent.incertain" rows="2"></textarea></label>
+    <label class="field"><span>Besoins exprimés par le professeur</span><textarea data-k="ent.besoinsExprimes" rows="2"></textarea></label>
+    <label class="field"><span>Besoins identifiés et discutés ensemble</span><textarea data-k="ent.besoinsPartages" rows="2" placeholder="Distinguer besoin disciplinaire, didactique, pédagogique, évaluation, ressources ou organisation"></textarea></label>
+    <label class="field"><span>Leviers d'accompagnement à envisager</span><textarea data-k="ent.leviers" rows="2" placeholder="Co-préparation, ressource, formation, observation entre pairs, échange disciplinaire..."></textarea></label>
+  </div>
   <div id="phases"></div>
+  <details><summary>Exemple en technologie : une erreur sur une notion de réseau</summary><dl><dt>Fait</dt><dd>Des élèves disent que l'adresse IP et l'adresse MAC sont la même chose.</dd><dt>Vérification</dt><dd>Relire avec le professeur la fiche d'activité et la trace écrite ; distinguer ces deux notions et vérifier leur formulation.</dd><dt>Question</dt><dd>« Comment les élèves pourraient-ils expliquer leur différence à partir d'une situation concrète ? »</dd><dt>Accompagnement</dt><dd>Co-construire une activité courte et un exercice de vérification individuel. Reprendre ensuite des réponses anonymisées pour apprécier les progrès.</dd></dl></details>
   <details>
     <summary>Le geste d'entretien : fait, question, hypothèse, essai</summary>
     <dl>
@@ -307,18 +371,33 @@ footer a{color:var(--blue)}
 
   <label class="field"><span>Points d'appui</span><small><button class="mini" id="fillAppui" type="button">Reprendre ceux de l'observation</button></small><textarea data-k="bilan.appui" rows="3"></textarea></label>
 
+  <div class="sheet guidance">
+    <h3>Synthèse partagée</h3>
+    <label class="field"><span>Observables et éléments de contexte retenus ensemble</span><textarea data-k="bilan.contexte" rows="3" placeholder="Uniquement les constats utiles convenus avec le professeur, sans données élèves identifiantes"></textarea></label>
+    <label class="field"><span>Besoins professionnels prioritaires</span><textarea data-k="bilan.besoins" rows="2" placeholder="Ce que le professeur souhaite développer et l'aide convenue"></textarea></label>
+  </div>
   <div class="axes">
     <div class="sheet">
       <label class="field"><span>Axe 1</span><input data-k="bilan.axe1" placeholder="ex. Vérifier la compréhension de chaque élève"></label>
       <label class="field"><span>Action pour la prochaine séance</span><textarea data-k="bilan.action1"></textarea></label>
+      <label class="field"><span>Indicateur de progrès</span><textarea data-k="bilan.ind1" rows="2" placeholder="Quelle trace permettra de vérifier l'effet de l'action ?"></textarea></label>
+      <label class="field"><span>Aide du formateur / échéance</span><textarea data-k="bilan.aide1" rows="2"></textarea></label>
     </div>
     <div class="sheet">
       <label class="field"><span>Axe 2 (facultatif)</span><input data-k="bilan.axe2"></label>
       <label class="field"><span>Action pour la prochaine séance</span><textarea data-k="bilan.action2"></textarea></label>
+      <label class="field"><span>Indicateur de progrès</span><textarea data-k="bilan.ind2" rows="2"></textarea></label>
+      <label class="field"><span>Aide du formateur / échéance</span><textarea data-k="bilan.aide2" rows="2"></textarea></label>
     </div>
   </div>
 
   <label class="field"><span>Suivi</span><small>Ressource, co-préparation, nouvelle visite… et à quelle date on en reparle.</small><textarea data-k="bilan.suivi" rows="2"></textarea></label>
+  <div class="sheet guidance">
+    <h3>Organiser le retour sur les progrès</h3>
+    <label class="field"><span>Date du point de suivi</span><input type="date" data-k="bilan.dateSuivi"></label>
+    <label class="field"><span>Modalité et traces à examiner</span><textarea data-k="bilan.modalSuivi" rows="2" placeholder="Échange à distance, nouvelle visite, productions anonymisées, préparation retravaillée"></textarea></label>
+    <label class="field"><span>Retour de suivi (à compléter ultérieurement)</span><textarea data-k="bilan.retourSuivi" rows="2" placeholder="Progrès constatés, obstacle restant, prochain ajustement"></textarea></label>
+  </div>
   <label class="field"><span>Le mot de l'enseignant·e</span><textarea data-k="bilan.mot" rows="2"></textarea></label>
 
   <details class="forma">
@@ -350,7 +429,7 @@ footer a{color:var(--blue)}
       <p><a href="https://www.legifrance.gouv.fr/jorf/id/JORFSCTA000054499115" target="_blank" rel="noopener">Cadre de référence des compétences numériques pour l'éducation, CRCN-Édu</a> (arrêté du 15 juillet 2026).</p>
       <p><a href="https://eduscol.education.gouv.fr/5745/ressources-d-accompagnement-du-programme-de-technologie-au-cycle-4" target="_blank" rel="noopener">Éduscol, ressources d'accompagnement Technologie cycle 4</a>.</p>
       <p><a href="https://www.education.gouv.fr/bo/15/Hebdo30/MENE1414096C.htm" target="_blank" rel="noopener">CAFFA</a> (BO n° 30 du 23 juillet 2015) · <a href="https://www.education.gouv.fr/bo/16/Hebdo38/MENH1605074C.htm" target="_blank" rel="noopener">Missions des formateurs</a> (BO n° 38 du 20 octobre 2016).</p>
-      <p>Les 12 points sont une proposition d'accompagnement, pas une grille officielle de notation.</p>
+      <p>Les points d'observation sont une proposition d'accompagnement, pas une grille officielle de notation.</p>
     </details>
   </div>
 </footer>
@@ -373,6 +452,8 @@ const GRID=[
   {id:"aide",a:"Mes aides ont permis à des élèves en difficulté d'avancer.",t:"Aide et différenciation",w:"Observe avant d'aider ; aide ciblée ; retour qui dit quoi faire ensuite.",c:["CC4","P3"],q:"Comment repérez-vous ceux qui restent en retrait ?"},
   {id:"verif",a:"J'ai vérifié ce que plusieurs élèves avaient compris.",t:"Vérification et synthèse",w:"Un indice vérifiable de compréhension ; une trace qui fixe le savoir.",c:["P5","P3"],q:"Qu'est-ce qui vous montre ce que chacun a compris ?"}]},
  {id:"techno",t:"Technologie",s:"ce qui est propre à la discipline",items:[
+  {id:"rigueur",a:"Mes explications et supports étaient scientifiquement et techniquement exacts.",t:"Maîtrise disciplinaire et rigueur scientifique",w:"Notions, unités, vocabulaire, schémas et modèles exacts ; erreurs repérées et reprises. Si un doute subsiste, vérifier avant de conclure.",c:["P1","P2"],q:"Quelle notion est centrale ? Comment en vérifions-nous la justesse et la compréhension ?"},
+  {id:"coherence",a:"Ma séance s'inscrivait clairement dans la progression et les attendus du programme.",t:"Cohérence de la séquence",w:"Objectifs reliés au programme, prérequis, continuité et évaluation. À éclairer aussi par les documents et l'entretien.",c:["P1","P3","P5"],q:"Comment cette séance prépare-t-elle les apprentissages et évaluations suivants ?"},
   {id:"demarche",a:"La démarche technologique (besoin, contraintes, choix) était visible.",t:"Démarche et objet technique",w:"Besoin, fonctions, contraintes ; un choix de solution justifié.",c:["P1"],q:"Quel problème technique les élèves devaient-ils résoudre ?"},
   {id:"modele",a:"Les élèves ont anticipé avant de tester leur programme ou modèle.",t:"Modéliser, programmer, tester",w:"Anticiper avant d'essayer, tester, corriger ; le numérique sert l'apprentissage.",c:["P1","CC9"],q:"Qu'ont-ils prévu avant de lancer le test ?"},
   {id:"securite",a:"Le labo était organisé et les règles de sécurité appliquées.",t:"Sécurité et organisation du labo",w:"Machines, outils, îlots, matériel prêt ; règles de sécurité appliquées.",c:["CC6","P4"],q:"Quels risques aviez-vous anticipés ?"}]}
@@ -385,23 +466,45 @@ const PHASES=[
   ["Faire expliciter un choix",["Qu'avez-vous décidé sur le moment ? Qu'est-ce qui vous a fait choisir ?","Qu'est-ce que vous avez vu ou entendu juste avant de changer de plan ?"]]]},
  {t:"Deux faits et leur lecture",d:"10 min",q:"« J'ai noté deux moments précis. Je vous les décris, puis vous me dites comment vous les lisez. »",b:[
   ["Partir du fait",["À ce moment-là, que faisaient les élèves ?","Qu'aviez-vous prévu à cet endroit de la séance ?","Comment avez-vous vécu ce moment ?"]],
+  ["Croiser les traces",["Que montrent les copies, le cahier de textes ou les évaluations au-delà de cette séance ?","Quelle notion devons-nous vérifier ensemble dans une ressource fiable ?","La séance est-elle représentative de vos pratiques habituelles ?"]],
   ["Faire émettre des hypothèses",["Qu'est-ce qui pourrait expliquer ce qui s'est passé ?","Quelle autre lecture est possible ?","Est-ce que cela tient à la tâche, à la consigne, au matériel ou à l'organisation ?"]],
   ["Revenir aux apprentissages",["Comment auriez-vous su que les élèves avaient compris ?","Qu'a appris aujourd'hui un élève en difficulté ?","Qu'est-ce qui distingue « le prototype fonctionne » de « l'élève a compris » ?"]]]},
  {t:"Un axe, une action",d:"5 à 10 min",q:"« Si vous ne changiez qu'une chose au prochain cours, ce serait quoi ? »",b:[
   ["Faire choisir",["Parmi ce qu'on a vu, qu'est-ce qui vous paraît prioritaire ?","Qu'avez-vous envie d'essayer au prochain cours ?"]],
   ["Rendre l'action concrète",["Comment allez-vous vous y prendre, concrètement ?","À quoi verrez-vous que ça a marché ? Quelle trace garderez-vous ?","Qu'est-ce qui pourrait vous en empêcher ?"]],
-  ["Accompagner",["De quoi avez-vous besoin : ressource, co-préparation, observer un collègue ?","Quand en reparlons-nous ?"]]]},
+  ["Accompagner",["De quoi avez-vous besoin : ressource, co-préparation, observer un collègue ?","Quand en reparlons-nous ?","Quel soutien précis attendez-vous de moi et quelle trace examinerons-nous au suivi ?"]]]},
  {t:"Clôture",d:"2 min",q:"« Qu'est-ce que vous retenez de notre échange ? »",b:[
   ["Faire reformuler",["Qu'est-ce qui vous a été utile aujourd'hui ?","Comment résumeriez-vous votre axe en une phrase ?"]]]}
 ];
+const DOCS=[
+ ["prog","Progression et programme","Cohérence des apprentissages sur l'année, couverture des attendus et place de la séquence."],
+ ["eval","Évaluations et critères","Alignement avec les connaissances et compétences visées, modalités de vérification, retour aux élèves."],
+ ["notes","Notes et résultats (agrégés)","Évolution des acquis, difficultés récurrentes et cohérence des critères ; aucun relevé nominatif."],
+ ["copies","Copies et productions anonymisées","Traces de compréhension, erreurs, feedback, progrès entre deux productions."],
+ ["cahier","Cahier de textes","Continuité des séances, activités et travail demandé ; cohérence avec la progression."],
+ ["bulletins","Bulletins (lecture anonymisée)","Cohérence entre appréciations, résultats et compétences ; examiner les tendances, sans copier de données personnelles."],
+ ["fiches","Fiches d'activités et traces écrites","Objectifs, consignes, rigueur scientifique et technique, activité intellectuelle des élèves."]
+];
+const DOC_STATES={"":"Non renseigné",demande:"Demandé",consulte:"Consulté",indispo:"Non disponible",na:"Non pertinent"};
+function renderDocs(){
+ $("#docGrid").innerHTML=DOCS.map(([id,title,desc])=>`<div class="doc-card"><h3>${esc(title)}</h3><p>${esc(desc)}</p><label class="field"><span>Statut</span><select data-k="docs.${id}Status">${Object.entries(DOC_STATES).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</select></label><label class="field"><span>Constat ou question</span><textarea data-k="docs.${id}Note" rows="2" placeholder="Un élément factuel ou une question à discuter"></textarea></label></div>`).join("");
+}
+function renderDocCross(){
+ const checked=DOCS.filter(([id])=>get("docs."+id+"Status")==="consulte");
+ const el=$("#docCross");
+ el.innerHTML=checked.length?`<p><strong>${checked.length} source(s) consultée(s)</strong></p><ul>${checked.map(([id,t])=>`<li><strong>${esc(t)}</strong>${get("docs."+id+"Note")?" : "+esc(get("docs."+id+"Note")):""}</li>`).join("")}</ul>`:"<p>Aucun document indiqué comme consulté. Ne tirer aucune conclusion de cette absence.</p>";
+ const focus=get("prep.focus");if(focus)el.innerHTML+=`<p><strong>Objet convenu :</strong> ${esc(focus)}</p>`;
+ const extra=[["Question disciplinaire","ent.rigueur"],["Traces d'apprentissage","ent.traces"]].filter(([,k])=>get(k));
+ extra.forEach(([l,k])=>{el.innerHTML+=`<p><strong>${esc(l)} :</strong> ${esc(get(k))}</p>`});
+}
 const AUTO_Q=[
- {g:"Votre préparation",q:[["p1","Qu'est-ce que vos élèves devaient apprendre aujourd'hui ?"],["p2","Qu'aviez-vous prévu pour vérifier qu'ils l'avaient appris ?"]]},
+ {g:"Votre préparation",q:[["p1","Qu'est-ce que vos élèves devaient apprendre aujourd'hui ?"],["p2","Qu'aviez-vous prévu pour vérifier qu'ils l'avaient appris ?"],["place","Comment cette séance s'inscrit-elle dans votre progression ?"],["savoir","Sur quelle notion scientifique ou technique souhaitiez-vous être particulièrement vigilant·e ?"]]},
  {g:"Votre séance",q:[["q1","Qu'ont appris vos élèves aujourd'hui ? À quoi le voyez-vous ?"],["q2","Qu'est-ce qui s'est passé autrement que prévu ? Qu'avez-vous ressenti, quel choix avez-vous dû faire ?"],["s5","À quel moment étiez-vous le plus satisfait·e ? Pourquoi ?"],["s6","Un élève ou un groupe vous a-t-il surpris·e ? Que faisait-il ? (sans nom)"]]},
- {g:"La suite",q:[["n7","Si vous refaisiez la séance demain, que garderiez-vous ? Que changeriez-vous ?"],["q3","Sur quel point aimeriez-vous un regard extérieur ? De quoi auriez-vous besoin ?"]]}];
-const AUTO_LABEL={p1:"Ce que les élèves devaient apprendre",p2:"Vérification prévue",q1:"Ce que les élèves ont appris",q2:"Ce qui s'est passé autrement que prévu",s5:"Moment le plus satisfaisant",s6:"Une surprise",n7:"À garder, à changer",q3:"Le regard extérieur souhaité"};
+ {g:"La suite",q:[["n7","Si vous refaisiez la séance demain, que garderiez-vous ? Que changeriez-vous ?"],["q3","Sur quel point aimeriez-vous un regard extérieur ? De quoi auriez-vous besoin ?"],["besoin","Quelle aide concrète vous permettrait de progresser ?"],["indicateur","Quelle trace permettrait de vérifier les progrès de vos élèves après un changement de pratique ?"]]}];
+const AUTO_LABEL={p1:"Ce que les élèves devaient apprendre",p2:"Vérification prévue",q1:"Ce que les élèves ont appris",q2:"Ce qui s'est passé autrement que prévu",s5:"Moment le plus satisfaisant",s6:"Une surprise",n7:"À garder, à changer",q3:"Le regard extérieur souhaité",place:"Place dans la progression",savoir:"Vigilance disciplinaire",besoin:"Aide souhaitée",indicateur:"Indicateur de progrès"};
 const SELF_LABEL={ok:"Oui",part:"En partie",nsp:"Je ne sais pas"};
 const MODAL={ecrit:"par écrit, juste après la séance",oral:"à l'oral, en début d'entretien",plus:"plus tard, par l'enseignant·e"};
-const FORMA=["J'ai laissé l'enseignant·e s'exprimer avant de donner mon regard.","Mes retours s'appuyaient sur des faits relevés, pas sur des impressions.","J'ai parlé de ce que les élèves ont appris, pas seulement de l'activité.","L'axe retenu vient de l'enseignant·e, pas seulement de moi.","J'ai fait émerger une action réaliste pour le prochain cours."];
+const FORMA=["J'ai laissé l'enseignant·e s'exprimer avant de donner mon regard.","Mes retours s'appuyaient sur des faits relevés, pas sur des impressions.","J'ai parlé de ce que les élèves ont appris, pas seulement de l'activité.","L'axe retenu vient de l'enseignant·e, pas seulement de moi.","J'ai fait émerger une action réaliste pour le prochain cours.","J'ai replacé la séance dans la séquence et distingué les documents consultés des documents non consultés.","J'ai vérifié la rigueur disciplinaire ou signalé ce qui restait à vérifier.","J'ai distingué les besoins exprimés des besoins discutés et convenu d'un indicateur et d'un suivi."];
 const STATE_LABEL={appui:"Point d'appui",axe:"À travailler",nv:"Non vu"};
 const KEY="visite-conseil:v3";
 
@@ -419,7 +522,7 @@ function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");setT
 function go(id){$$("section.step").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
   $$(".steps button").forEach(b=>b.toggleAttribute("aria-current",false));
   const b=$(`.steps button[data-go="${id}"]`);if(b)b.setAttribute("aria-current","step");
-  if(id==="entretien"){renderFacts();renderCross()} if(id==="bilan")renderCR();
+  if(id==="entretien"){renderFacts();renderCross();renderDocCross()} if(id==="bilan")renderCR();
   history.replaceState(null,"","#"+id);window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 
@@ -445,7 +548,7 @@ $("#grid").addEventListener("click",e=>{const b=e.target.closest(".choice button
 $("#grid").addEventListener("input",e=>{if(e.target.tagName!=="TEXTAREA")return;const id=e.target.closest(".pt").dataset.id;(S.obs[id]||={}).n=e.target.value;save()});
 function count(v){return ITEMS.filter(i=>S.obs[i.id]?.s===v).length}
 function renderProgress(){const a=count("appui"),x=count("axe"),n=count("nv");
-  $("#progress").innerHTML=`<span><strong>${a+x+n}</strong> / 12 renseignés</span><span><i class="dot a"></i>${a} point${a>1?"s":""} d'appui</span><span><i class="dot x"></i>${x} à travailler</span><span><i class="dot n"></i>${n} non vu${n>1?"s":""}</span>`}
+  $("#progress").innerHTML=`<span><strong>${a+x+n}</strong> / ${ITEMS.length} renseignés</span><span><i class="dot a"></i>${a} point${a>1?"s":""} d'appui</span><span><i class="dot x"></i>${x} à travailler</span><span><i class="dot n"></i>${n} non vu${n>1?"s":""}</span>`}
 
 /* fil de la séance */
 function renderLog(){$("#logList").innerHTML=S.log.length?S.log.map((l,i)=>`<li><time>${esc(l.h)}</time><span>${esc(l.t)}</span><button class="x" data-i="${i}" aria-label="Supprimer">✕</button></li>`).reverse().join(""):`<li class="empty" style="border:0">Chaque fait est horodaté automatiquement.</li>`}
@@ -482,7 +585,7 @@ function crossData(){const conv=[],ecart=[];
 function renderCross(){const {conv,ecart}=crossData(),a=S.auto;
   const ans=Object.keys(AUTO_LABEL).filter(k=>a[k]).map(k=>[AUTO_LABEL[k],a[k]]);
   $("#cross").innerHTML=`<h3>Son regard, puis le vôtre</h3>${ans.length?`<ul>${ans.map(x=>`<li><strong>${esc(x[0])} :</strong> ${esc(x[1])}</li>`).join("")}</ul>`:`<p class="empty">Autoévaluation pas encore remplie : posez-lui ses questions à l'oral pour commencer.</p>`}
-  ${ecart.length?`<h3 style="margin-top:12px">Regards différents : commencez par là</h3><ul>${ecart.map(x=>`<li>${esc(x.i.t)} <span class="tag e">son regard : ${SELF_LABEL[x.him].toLowerCase()} · le vôtre : ${STATE_LABEL[x.me].toLowerCase()}</span></li>`).join("")}</ul>`:""}
+  ${ecart.length?`<h3 style="margin-top:12px">Regards différents : à explorer ensemble</h3><ul>${ecart.map(x=>`<li>${esc(x.i.t)} <span class="tag e">son regard : ${SELF_LABEL[x.him].toLowerCase()} · le vôtre : ${STATE_LABEL[x.me].toLowerCase()}</span></li>`).join("")}</ul>`:""}
   ${conv.length?`<h3 style="margin-top:12px">Regards concordants</h3><ul>${conv.map(x=>`<li>${esc(x.i.t)} <span class="tag c">${x.me==="appui"?"appui partagé":"à travailler, vu des deux côtés"}</span></li>`).join("")}</ul>`:""}`}
 function renderForma(){$("#formaList").innerHTML=FORMA.map((f,i)=>`<label><input type="checkbox" data-f="${i}" ${S.forma["c"+i]?"checked":""}><span>${esc(f)}</span></label>`).join("")}
 $("#formaList").addEventListener("change",e=>{if(e.target.dataset.f!=null){S.forma["c"+e.target.dataset.f]=e.target.checked;save()}});
@@ -496,7 +599,7 @@ function para(t){t=String(t||"").trim();if(!t)return "<p style='color:#9aa'>—<
 function compsUsed(){const set_=new Set();ITEMS.filter(i=>S.obs[i.id]?.s==="axe"||S.obs[i.id]?.s==="appui").forEach(i=>i.c.forEach(c=>set_.add(c)));return [...set_]}
 function autoCR(){const a=S.auto,{conv,ecart}=crossData();const qs=Object.keys(AUTO_LABEL).filter(k=>a[k]).map(k=>[AUTO_LABEL[k],a[k]]);
   if(!qs.length&&!a.m&&!ecart.length&&!conv.length)return "";
-  return `<h3>Autoévaluation de l'enseignant·e</h3>${a.m?`<p>Réalisée ${esc(MODAL[a.m])}.</p>`:""}${qs.map(x=>`<p><strong>${esc(x[0])} :</strong> ${esc(x[1])}</p>`).join("")}${conv.length?`<p><strong>Regards concordants :</strong> ${conv.map(x=>esc(x.i.t)).join(", ")}.</p>`:""}${ecart.length?`<p><strong>Regards à confronter :</strong> ${ecart.map(x=>esc(x.i.t)).join(", ")}.</p>`:""}`}
+  return `<h3>Autoévaluation de l'enseignant·e</h3>${a.m?`<p>Modalité : ${esc(MODAL[a.m])}.</p>`:""}${qs.map(x=>`<p><strong>${esc(x[0])} :</strong> ${esc(x[1])}</p>`).join("")}${conv.length?`<p><strong>Regards concordants :</strong> ${conv.map(x=>esc(x.i.t)).join(", ")}.</p>`:""}${ecart.length?`<p><strong>Regards à confronter :</strong> ${ecart.map(x=>esc(x.i.t)).join(", ")}.</p>`:""}`}
 function renderCR(){const p=S.prep,b=S.bilan,d=p.date?new Date(p.date+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"";
   const posture=ITEMS.filter(i=>i.g==="posture"&&S.obs[i.id]?.s&&S.obs[i.id].s!=="nv");
   const prat=ITEMS.filter(i=>i.g!=="posture"&&S.obs[i.id]?.s&&S.obs[i.id].s!=="nv");
@@ -505,14 +608,19 @@ function renderCR(){const p=S.prep,b=S.bilan,d=p.date?new Date(p.date+"T12:00").
   $("#cr").innerHTML=`<h2>Visite-conseil</h2>
   <div class="meta">${[p.prof,p.etab,p.classe,d].filter(Boolean).map(esc).join(" · ")||"Renseignez l'étape « Avant » pour compléter l'en-tête."}<br>Visite d'accompagnement, non évaluative. Compte rendu remis à l'enseignant·e.</div>
   ${p.seance||p.objectif?`<h3>La séance</h3>${p.seance?`<p>${esc(p.seance)}</p>`:""}${p.objectif?`<p><strong>Objectif d'apprentissage :</strong> ${esc(p.objectif)}</p>`:""}`:""}
+  ${p.programme? `<h3>Inscription dans le programme</h3>${para(p.programme)}`:""}
+  ${p.amont||p.aval?`<h3>Place dans la séquence</h3>${p.amont?`<p><strong>En amont :</strong> ${esc(p.amont)}</p>`:""}${p.aval?`<p><strong>En aval :</strong> ${esc(p.aval)}</p>`:""}`:""}
+  ${b.contexte?`<h3>Observables et contexte retenus ensemble</h3>${para(b.contexte)}`:""}
   ${autoCR()}
+  ${b.besoins?`<h3>Besoins professionnels prioritaires</h3>${para(b.besoins)}`:""}
   <h3>Points d'appui</h3>${para(b.appui)}
   ${posture.length?`<h3>Posture professionnelle</h3><ul>${posture.map(line).join("")}</ul>`:""}
   ${prat.length?`<h3>Pratique professionnelle et technologie</h3><ul>${prat.map(line).join("")}</ul>`:""}
   <h3>Axes de travail</h3>
-  ${b.axe1?`<p><strong>1. ${esc(b.axe1)}</strong></p>${para(b.action1)}`:"<p style='color:#9aa'>À définir ensemble.</p>"}
-  ${b.axe2?`<p><strong>2. ${esc(b.axe2)}</strong></p>${para(b.action2)}`:""}
+  ${b.axe1?`<p><strong>1. ${esc(b.axe1)}</strong></p>${para(b.action1)}${b.ind1?`<p><strong>Indicateur de progrès :</strong> ${esc(b.ind1)}</p>`:""}${b.aide1?`<p><strong>Accompagnement et échéance :</strong> ${esc(b.aide1)}</p>`:""}`:"<p style='color:#9aa'>À définir ensemble.</p>"}
+  ${b.axe2?`<p><strong>2. ${esc(b.axe2)}</strong></p>${para(b.action2)}${b.ind2?`<p><strong>Indicateur de progrès :</strong> ${esc(b.ind2)}</p>`:""}${b.aide2?`<p><strong>Accompagnement et échéance :</strong> ${esc(b.aide2)}</p>`:""}`:""}
   ${b.suivi?`<h3>Suivi</h3>${para(b.suivi)}`:""}
+  ${b.dateSuivi||b.modalSuivi||b.retourSuivi?`<h3>Point de suivi</h3>${b.dateSuivi?`<p><strong>Date :</strong> ${esc(new Date(b.dateSuivi+"T12:00").toLocaleDateString("fr-FR"))}</p>`:""}${b.modalSuivi?para(b.modalSuivi):""}${b.retourSuivi?`<p><strong>Retour :</strong></p>${para(b.retourSuivi)}`:""}`:""}
   ${b.mot?`<h3>Le mot de l'enseignant·e</h3>${para(b.mot)}`:""}
   ${cs.length?`<h3>Compétences mobilisées</h3><ul>${cs.map(c=>`<li>${esc(COMP[c])} (${c})</li>`).join("")}</ul>`:""}
   <p class="note">Référentiel des compétences professionnelles des métiers du professorat et de l'éducation (2013). Visiteur : Fehmi Klabi, enseignant formateur Technologie et SNT, AEFE.</p>`}
@@ -534,7 +642,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
 let armed=0;function confirmNew(){if(Date.now()-armed<3000)return true;armed=Date.now();toast("Touchez encore pour tout effacer");setTimeout(()=>menu.classList.add("open"),10);return false}
 $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(x.v!==3)throw 0;S=x;save();init();toast("Visite reprise")}).catch(()=>toast("Ce fichier n'est pas une visite de cette version"));e.target.value=""};
 
-function init(){renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
+function init(){renderDocs();renderDocCross();renderSelfQ();renderPhases();renderGrid();renderSelf();renderForma();renderLog();bindFields();renderCR()}
 init();
 {const h=location.hash.replace(/^#\/?/,"");go(["avant","pendant","auto","entretien","bilan"].includes(h)?h:"avant")}
 </script>
